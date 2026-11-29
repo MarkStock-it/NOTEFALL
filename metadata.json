@@ -1,0 +1,6 @@
+{
+  "name": "NoteFall",
+  "description": "Learn piano from real recordings with a Synthesia-style falling-notes visualizer, speed control, and A-B looping.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
