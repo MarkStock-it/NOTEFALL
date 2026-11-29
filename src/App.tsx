@@ -30,11 +30,17 @@ type RoutePath = '/' | '/playlist' | '/player' | '/create' | '/logs';
 
 const PLAYLIST_STORAGE_KEY = 'notefall_last_playlist_v1';
 
+const BASE_PATH = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+
 function normalizePath(pathname: string): RoutePath {
-  if (pathname === '/playlist') return '/playlist';
-  if (pathname === '/player') return '/player';
-  if (pathname === '/create') return '/create';
-  if (pathname === '/logs') return '/logs';
+  const stripped =
+    BASE_PATH && pathname.startsWith(BASE_PATH)
+      ? pathname.slice(BASE_PATH.length) || '/'
+      : pathname;
+  if (stripped === '/playlist') return '/playlist';
+  if (stripped === '/player') return '/player';
+  if (stripped === '/create') return '/create';
+  if (stripped === '/logs') return '/logs';
   return '/';
 }
 
@@ -83,8 +89,9 @@ export default function App() {
   const [creatorNotes, setCreatorNotes] = useState<ComposerNote[]>([]);
 
   const navigate = useCallback((nextPath: RoutePath) => {
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState({}, '', nextPath);
+    const fullPath = `${BASE_PATH}${nextPath === '/' ? '/' : nextPath}`;
+    if (window.location.pathname !== fullPath) {
+      window.history.pushState({}, '', fullPath);
     }
     setRoute(nextPath);
   }, []);

@@ -40,6 +40,14 @@ npm run build
 NODE_ENV=production npm start
 ```
 
+### Static Preview on GitHub Pages
+
+A GitHub Actions workflow is included at `.github/workflows/deploy.yml`. To publish the static visualizer, catalog, fallback playlist, and song creator on GitHub Pages:
+
+1. Push the repository to GitHub (`main` branch).
+2. In your GitHub repository, open **Settings > Pages** and set **Source** to **GitHub Actions**.
+3. Wait for the **Deploy NoteFall to GitHub Pages** workflow to finish (AI Tutor and live Gemini playlist generation require a Node.js host with `GEMINI_API_KEY`).
+
 ## Architecture Overview
 
 - **Backend (`/server` + `server.js`)**
