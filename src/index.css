@@ -334,10 +334,280 @@
   mask-image: linear-gradient(to top, black, transparent 72%);
 }
 
+/* ——————————————————————————————————————————————————————————
+   The console: a rack you load, a dial you turn, stamps that land,
+   and a crate you dig through. Each control has mass.
+   —————————————————————————————————————————————————————————— */
+
+.nf-rec {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--nf-accent);
+  box-shadow: 0 0 0 3px var(--nf-accent-soft);
+  animation: nf-rec 2.8s steps(1, end) infinite;
+}
+
+@keyframes nf-rec {
+  0%,
+  68% {
+    opacity: 1;
+  }
+  69%,
+  100% {
+    opacity: 0.16;
+  }
+}
+
+/* ——— Rack: cards with mass, stacked and slightly fanned ——— */
+.nf-rack-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: -10px;
+  padding: 11px 14px 11px 12px;
+  border: 1px solid var(--nf-line);
+  border-radius: 10px;
+  background: var(--nf-surface);
+  transform: translateX(calc(var(--i, 0) * 4px)) rotate(calc(var(--i, 0) * 0.4deg));
+  transition:
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.nf-rack-slot:first-child {
+  margin-top: 0;
+}
+
+.nf-rack-slot[data-filled='true'] {
+  z-index: 5;
+  border-color: var(--nf-line-strong);
+  background: var(--nf-surface-2);
+  transform: translateX(0) rotate(0deg);
+}
+
+.nf-rack-slot:hover {
+  z-index: 6;
+  transform: translateX(calc(var(--i, 0) * 4px + 6px)) rotate(0deg);
+}
+
+.nf-rack-slot[data-filled='true']:hover {
+  transform: translateX(6px) rotate(0deg);
+}
+
+.nf-rack-spine {
+  flex: none;
+  width: 15px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--nf-ink-faint);
+}
+
+.nf-rack-slot[data-filled='true'] .nf-rack-spine {
+  color: var(--nf-accent);
+}
+
+.nf-drop {
+  animation: nf-drop 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes nf-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) rotate(-3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+/* ——— Dial: turns with a physical overshoot ——— */
+.nf-dial-needle {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition: transform 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nf-detent {
+  min-height: 40px;
+  padding: 6px 2px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--nf-ink-muted);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.nf-detent:hover {
+  color: var(--nf-ink);
+}
+
+.nf-detent[aria-pressed='true'] {
+  border-color: var(--nf-line-strong);
+  background: var(--nf-surface);
+  color: var(--nf-ink);
+}
+
+/* ——— Stamps: dashed rings that land with weight ——— */
+.nf-stamp {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 96px;
+  padding: 12px 6px;
+  border: 1px solid var(--nf-line);
+  border-radius: 14px;
+  background: var(--nf-surface);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nf-stamp::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px dashed var(--nf-line-strong);
+  border-radius: 10px;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.nf-stamp:hover {
+  border-color: var(--nf-line-strong);
+}
+
+.nf-stamp[aria-pressed='true'] {
+  border-color: var(--nf-accent);
+  background: var(--nf-accent-soft);
+  transform: rotate(-2.5deg) scale(1.02);
+  animation: nf-stamp-in 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nf-stamp[aria-pressed='true']::after {
+  opacity: 0;
+}
+
+@keyframes nf-stamp-in {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  38% {
+    transform: rotate(-4deg) scale(1.12);
+  }
+  100% {
+    transform: rotate(-2.5deg) scale(1.02);
+  }
+}
+
+/* ——— Crate: sleeves you dig through ——— */
+.nf-crate {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.nf-crate::-webkit-scrollbar {
+  display: none;
+}
+
+.nf-sleeve {
+  flex: 0 0 214px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch; /* buttons default to centring their children */
+  transform: rotate(calc(var(--j, 0) * 0.7deg));
+  overflow: hidden;
+  scroll-snap-align: start;
+  text-align: left;
+  border: 1px solid var(--nf-line);
+  border-radius: 12px;
+  background: var(--nf-surface);
+  transition:
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms ease,
+    box-shadow 320ms ease;
+}
+
+.nf-sleeve:hover {
+  transform: translateY(-6px) rotate(0deg);
+  border-color: var(--nf-line-strong);
+  box-shadow: 0 26px 44px -32px rgba(0, 0, 0, 0.95);
+}
+
+.nf-sleeve[aria-pressed='true'] {
+  border-color: var(--nf-accent);
+}
+
+.nf-sleeve-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 104px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--nf-line);
+  background: var(--nf-bg-deep);
+  transition: background-color 200ms ease;
+}
+
+.nf-sleeve-grooves {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(162, 176, 194, 0.1) 0 1px,
+    transparent 1px 8px
+  );
+}
+
+.nf-sleeve-initial {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 3.6rem;
+  line-height: 1;
+  color: var(--nf-ink);
+  opacity: 0.16;
+}
+
+.nf-sleeve[aria-pressed='true'] .nf-sleeve-art {
+  background: var(--nf-accent-soft);
+}
+
+.nf-sleeve[aria-pressed='true'] .nf-sleeve-initial {
+  color: var(--nf-accent);
+  opacity: 0.4;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nf-rain-note,
-  .nf-burst {
+  .nf-burst,
+  .nf-rec,
+  .nf-drop,
+  .nf-stamp[aria-pressed='true'] {
     animation: none !important;
+  }
+  .nf-dial-needle,
+  .nf-sleeve,
+  .nf-rack-slot,
+  .nf-stamp {
+    transition: none !important;
   }
   .nf-rain-note {
     opacity: 0.08 !important;
