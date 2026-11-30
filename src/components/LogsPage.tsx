@@ -34,7 +34,12 @@ export const LogsPage: React.FC = () => {
       <div className="max-w-5xl mx-auto space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-bold text-white">AI Prompt Logs</h1>
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-cyan-300/80">
+              Diagnostics
+            </p>
+            <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-white">
+              AI Prompt Logs
+            </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1 font-mono tabular-nums">
               {logs.length} calls · {successCount} succeeded · {failCount} failed · source:
               /server/logs/ai-prompts.jsonl
@@ -45,7 +50,7 @@ export const LogsPage: React.FC = () => {
             type="button"
             onClick={() => void loadLogs()}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition-colors whitespace-nowrap shrink-0 self-start"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-white/15 transition-colors whitespace-nowrap shrink-0 self-start"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -63,11 +68,11 @@ export const LogsPage: React.FC = () => {
 
         {loading && logs.length === 0 ? (
           <div className="flex items-center gap-2 text-sm text-slate-400 py-8">
-            <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+            <Loader2 className="w-4 h-4 animate-spin text-cyan-300" />
             <span>Loading prompt logs...</span>
           </div>
         ) : logs.length === 0 ? (
-          <div className="rounded-xl bg-[#111520] border border-slate-800 p-8 text-center text-sm text-slate-400">
+          <div className="rounded-xl bg-white/[0.035] border border-white/10 p-8 text-center text-sm text-slate-400">
             No Gemini API calls logged yet. Create a playlist or ask the Piano Tutor a question to record entries.
           </div>
         ) : (
@@ -77,7 +82,7 @@ export const LogsPage: React.FC = () => {
               return (
                 <div
                   key={`${entry.timestamp}-${idx}`}
-                  className="rounded-xl bg-[#111520] border border-slate-800/90 overflow-hidden"
+                  className="rounded-xl bg-white/[0.035] border border-white/10 overflow-hidden"
                 >
                   <button
                     type="button"
@@ -116,7 +121,7 @@ export const LogsPage: React.FC = () => {
                   </button>
 
                   {isExpanded && (
-                    <div className="px-4 pb-4 pt-2 border-t border-slate-800/80 space-y-3 text-xs">
+                    <div className="px-4 pb-4 pt-2 border-t border-white/10 space-y-3 text-xs">
                       {entry.error && (
                         <div>
                           <div className="font-semibold text-red-300 mb-1">Error</div>
@@ -128,21 +133,21 @@ export const LogsPage: React.FC = () => {
 
                       <div>
                         <div className="font-semibold text-slate-300 mb-1">System Prompt</div>
-                        <pre className="p-3 rounded-lg bg-[#090B10] border border-slate-800 text-slate-300 whitespace-pre-wrap font-mono overflow-x-auto">
+                        <pre className="p-3 rounded-lg bg-[#070A12] border border-white/10 text-slate-300 whitespace-pre-wrap font-mono overflow-x-auto">
                           {entry.systemPrompt}
                         </pre>
                       </div>
 
                       <div>
                         <div className="font-semibold text-slate-300 mb-1">User Prompt</div>
-                        <pre className="p-3 rounded-lg bg-[#090B10] border border-slate-800 text-slate-300 whitespace-pre-wrap font-mono max-h-56 overflow-auto">
+                        <pre className="p-3 rounded-lg bg-[#070A12] border border-white/10 text-slate-300 whitespace-pre-wrap font-mono max-h-56 overflow-auto">
                           {entry.userPrompt}
                         </pre>
                       </div>
 
                       <div>
                         <div className="font-semibold text-slate-300 mb-1">Response</div>
-                        <pre className="p-3 rounded-lg bg-[#090B10] border border-slate-800 text-slate-200 whitespace-pre-wrap font-mono max-h-56 overflow-auto">
+                        <pre className="p-3 rounded-lg bg-[#070A12] border border-white/10 text-slate-200 whitespace-pre-wrap font-mono max-h-56 overflow-auto">
                           {entry.response ?? '(no response)'}
                         </pre>
                       </div>

@@ -255,8 +255,12 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
       const lookAheadSeconds = Math.max(0.35, BASE_LOOKAHEAD_SECONDS * clock.speed);
       const pixelsPerSecond = fallHeight / lookAheadSeconds;
 
-      // 1. Black background for falling notes stage
-      ctx.fillStyle = '#000000';
+      // 1. Deep stage background (matches the home-screen piano stage)
+      const stageGradient = ctx.createLinearGradient(0, 0, 0, fallHeight);
+      stageGradient.addColorStop(0, '#04060C');
+      stageGradient.addColorStop(0.55, '#070B16');
+      stageGradient.addColorStop(1, '#0A1324');
+      ctx.fillStyle = stageGradient;
       ctx.fillRect(0, 0, width, fallHeight);
 
       // 2. Faint vertical guide lines at each C
@@ -567,7 +571,7 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
   return (
     <div
       ref={containerRef}
-      className="relative flex-1 w-full h-full min-h-[340px] bg-black overflow-hidden rounded-xl border border-slate-800/90 shadow-2xl"
+      className="relative flex-1 w-full h-full min-h-[340px] bg-black overflow-hidden rounded-xl border border-white/10 shadow-2xl"
     >
       <canvas
         ref={canvasRef}

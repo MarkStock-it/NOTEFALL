@@ -200,7 +200,12 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-dvh lg:h-dvh bg-[#090B10] text-slate-100 flex flex-col lg:overflow-hidden">
+    <div className="min-h-dvh lg:h-dvh bg-[#070A12] text-slate-100 flex flex-col lg:overflow-hidden relative">
+      {/* Ambient wash so every page shares the stage palette */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(60rem_38rem_at_12%_-12%,rgba(56,189,248,0.10),transparent_62%),radial-gradient(52rem_34rem_at_88%_-6%,rgba(167,139,250,0.10),transparent_62%),radial-gradient(46rem_30rem_at_50%_118%,rgba(16,185,129,0.07),transparent_66%)]"
+      />
       {/* Top Bar: 3 clean zones (Brand — Nav Links — 1 Primary Action) */}
       <header className="sticky top-0 z-40 shrink-0 border-b border-white/10 bg-[#080B13]/85 backdrop-blur-xl">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8">
@@ -312,7 +317,7 @@ export default function App() {
                       type="button"
                       disabled={activePlaylistIndex <= 0 || Boolean(loadingSongId)}
                       onClick={() => handlePrevNextSong(-1)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:bg-slate-900 disabled:text-slate-600 text-slate-200 text-xs font-medium border border-slate-700/80 transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:bg-slate-900 disabled:text-slate-600 text-slate-200 text-xs font-medium border border-white/15 transition-colors whitespace-nowrap"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                       <span>Previous</span>
@@ -327,7 +332,7 @@ export default function App() {
                         Boolean(loadingSongId)
                       }
                       onClick={() => handlePrevNextSong(1)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:bg-slate-900 disabled:text-slate-600 text-slate-200 text-xs font-medium border border-slate-700/80 transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:bg-slate-900 disabled:text-slate-600 text-slate-200 text-xs font-medium border border-white/15 transition-colors whitespace-nowrap"
                     >
                       <span>Next</span>
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -367,7 +372,7 @@ export default function App() {
                 {/* Focus Tip Panel */}
                 <section
                   aria-label="Practice Focus Tip"
-                  className="rounded-xl bg-[#111520] border border-slate-800/90 p-4 space-y-2"
+                  className="rounded-xl bg-white/[0.035] border border-white/10 p-4 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -396,7 +401,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => void openPlaylistItem(cachedPlaylist.playlist[0], 0)}
-                        className="text-xs font-medium text-blue-400 hover:text-blue-300 underline underline-offset-2"
+                        className="text-xs font-medium text-cyan-300 hover:text-cyan-200 underline underline-offset-2"
                       >
                         Start Track 1 from your playlist
                       </button>

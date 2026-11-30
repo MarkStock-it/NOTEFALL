@@ -231,7 +231,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ song, initialSpeed }) =>
       )}
 
       {/* Primary Interactive Visualizer Stage */}
-      <div className="flex-1 min-h-[340px] flex">
+      <div className="relative flex-1 min-h-[340px] flex overflow-hidden rounded-2xl border border-white/10 bg-[#05070D] shadow-[0_40px_90px_-60px_rgba(56,189,248,0.85)]">
         <PianoVisualizer
           notes={song.notes}
           duration={song.duration}

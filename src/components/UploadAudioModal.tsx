@@ -154,11 +154,11 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
       aria-labelledby="upload-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs"
     >
-      <div className="w-full max-w-lg rounded-xl bg-[#111520] border border-slate-800 shadow-2xl overflow-hidden">
+      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-white/12 bg-[#0A0F19] shadow-[0_50px_120px_-40px_rgba(56,189,248,0.55)] ring-1 ring-white/5">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800/80">
+        <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-4">
           <div className="flex items-center gap-2.5 min-w-0">
-            <FileAudio className="w-5 h-5 text-blue-400 shrink-0" />
+            <FileAudio className="w-5 h-5 text-cyan-300 shrink-0" />
             <h2
               id="upload-modal-title"
               className="font-display text-lg font-semibold text-white truncate"
@@ -187,7 +187,7 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-medium ${
                     gpuInfo.hasWebGpu
                       ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-800/70'
-                      : 'bg-slate-800 text-slate-300 border border-slate-700'
+                      : 'bg-slate-800 text-slate-300 border border-white/15'
                   }`}
                 >
                   {gpuInfo.hasWebGpu ? (
@@ -210,7 +210,7 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
                 className={`text-left p-2.5 rounded-lg border transition-colors disabled:opacity-60 ${
                   engine === 'transkun-gpu'
                     ? 'bg-blue-950/60 border-blue-500 text-white'
-                    : 'bg-[#090B10] border-slate-800 text-slate-300 hover:border-slate-700'
+                    : 'bg-[#070A12] border-white/10 text-slate-300 hover:border-white/15'
                 }`}
               >
                 <div className="text-xs font-semibold flex items-center justify-between gap-1">
@@ -229,7 +229,7 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
                 className={`text-left p-2.5 rounded-lg border transition-colors disabled:opacity-60 ${
                   engine === 'basic-pitch'
                     ? 'bg-blue-950/60 border-blue-500 text-white'
-                    : 'bg-[#090B10] border-slate-800 text-slate-300 hover:border-slate-700'
+                    : 'bg-[#070A12] border-white/10 text-slate-300 hover:border-white/15'
                 }`}
               >
                 <div className="text-xs font-semibold flex items-center justify-between gap-1">
@@ -249,7 +249,7 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
               <span className="font-medium text-slate-300">Pedal &amp; Sensitivity</span>
               <span className="text-slate-400 truncate">{activeHint}</span>
             </div>
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[#090B10] border border-slate-800">
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[#070A12] border border-white/10">
               {MODE_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
@@ -258,7 +258,7 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
                   onClick={() => setMode(opt.id)}
                   className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors text-center disabled:opacity-60 ${
                     mode === opt.id
-                      ? 'bg-blue-600 text-white font-semibold'
+                      ? 'bg-cyan-400 text-[#04121a] font-bold'
                       : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                   }`}
                 >
@@ -295,10 +295,10 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
             }}
             className={`rounded-xl border border-dashed p-6 text-center transition-colors ${
               isProcessing
-                ? 'border-slate-700 bg-slate-900/50 cursor-default'
+                ? 'border-white/15 bg-slate-900/50 cursor-default'
                 : isDragging
                 ? 'border-blue-400 bg-blue-500/10 cursor-pointer'
-                : 'border-slate-700 hover:border-slate-500 bg-[#0C0F17] cursor-pointer'
+                : 'border-white/15 hover:border-slate-500 bg-[#080B13] cursor-pointer'
             }`}
           >
             <input
@@ -315,7 +315,7 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
 
             {!isProcessing ? (
               <div className="flex flex-col items-center gap-2.5">
-                <div className="w-10 h-10 rounded-full bg-slate-800/90 border border-slate-700 flex items-center justify-center text-blue-400">
+                <div className="w-10 h-10 rounded-full bg-slate-800/90 border border-white/15 flex items-center justify-center text-cyan-300">
                   <Upload className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
@@ -330,7 +330,7 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
             ) : (
               <div className="space-y-3">
                 <div className="flex items-center justify-center gap-2 text-sm font-medium text-slate-100">
-                  <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+                  <Loader2 className="w-4 h-4 animate-spin text-cyan-300" />
                   <span className="truncate max-w-[320px]">{selectedFileName}</span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
