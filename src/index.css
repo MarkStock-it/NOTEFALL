@@ -363,6 +363,8 @@
 .nf-rack-slot {
   position: relative;
   display: flex;
+  flex: 1 1 auto;
+  min-height: 46px;
   align-items: center;
   gap: 12px;
   margin-top: -10px;
@@ -500,6 +502,26 @@
 
 .nf-stamp[aria-pressed='true']::after {
   opacity: 0;
+}
+
+/* On a wide console the stamps sit two-up, so they read across, not down. */
+@media (min-width: 1024px) {
+  .nf-stamp {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    text-align: left;
+  }
+
+  .nf-stamp-count {
+    margin-left: auto;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    line-height: 1;
+    color: var(--nf-ink);
+  }
 }
 
 @keyframes nf-stamp-in {
