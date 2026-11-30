@@ -1,9 +1,21 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Tone from 'tone';
-import { Play, Square, Plus, Minus, Trash2, ArrowRight, RotateCcw, Sparkles } from 'lucide-react';
+import {
+  Play,
+  Square,
+  Plus,
+  Minus,
+  Trash2,
+  ArrowRight,
+  RotateCcw,
+  Sparkles,
+  Upload,
+  CheckCircle2,
+} from 'lucide-react';
 import { NoteEvent, SongData } from '../types/note';
-import { isBlackKey, isLeftHandMidi, midiToNoteName } from '../utils/music';
+import { isBlackKey, isLeftHandMidi, MIDI_MAX, MIDI_MIN, midiToNoteName } from '../utils/music';
 import { pianoSynth } from '../audio/pianoSynth';
+import { UploadAudioModal } from './UploadAudioModal';
 
 export interface ComposerNote {
   id: string;
@@ -25,9 +37,7 @@ interface SongCreatorProps {
   onSendToPlayer: (song: SongData) => void;
 }
 
-const CREATOR_MIDI_MIN = 36; // C2
-const CREATOR_MIDI_MAX = 84; // C6
-const ROW_HEIGHT = 20;
+const ROW_HEIGHT = 18;
 const BEAT_WIDTH = 56; // pixels per quarter-note beat
 
 const SNAP_OPTIONS = [
@@ -80,12 +90,16 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
 }) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const playheadRulerRef = useRef<HTMLDivElement>(null);
+  const playheadGridRef = useRef<HTMLDivElement>(null);
 
   const [snapBeats, setSnapBeats] = useState(0.5);
   const [defaultLengthBeats, setDefaultLengthBeats] = useState(1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playheadBeat, setPlayheadBeat] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [importBanner, setImportBanner] = useState<string | null>(null);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [resizingState, setResizingState] = useState<{
     id: string;
     startBeat: number;
@@ -96,26 +110,42 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
   const activePreviewIdsRef = useRef<Set<string>>(new Set());
   const justResizedRef = useRef(false);
 
+  const syncPlayheadDom = useCallback((beat: number) => {
+    const leftPx = `${beat * BEAT_WIDTH}px`;
+    if (playheadRulerRef.current) {
+      playheadRulerRef.current.style.left = leftPx;
+    }
+    if (playheadGridRef.current) {
+      playheadGridRef.current.style.left = leftPx;
+    }
+  }, []);
+
   const midiRows = useMemo(() => {
     const rows: number[] = [];
-    for (let m = CREATOR_MIDI_MAX; m >= CREATOR_MIDI_MIN; m--) {
+    for (let m = MIDI_MAX; m >= MIDI_MIN; m--) {
       rows.push(m);
     }
     return rows;
   }, []);
 
-  // Scroll vertically near Middle C (MIDI 60) on first mount
-  useEffect(() => {
+  const scrollToMidi = useCallback((targetMidi: number) => {
     const el = scrollContainerRef.current;
     if (!el) return;
-    const middleCIndex = CREATOR_MIDI_MAX - 60;
-    const targetTop = Math.max(0, middleCIndex * ROW_HEIGHT - el.clientHeight * 0.45);
+    const rowIndex = MIDI_MAX - Math.min(MIDI_MAX, Math.max(MIDI_MIN, targetMidi));
+    const targetTop = Math.max(0, rowIndex * ROW_HEIGHT - el.clientHeight * 0.45);
     el.scrollTop = targetTop;
   }, []);
+
+  // Scroll vertically near Middle C (MIDI 60) and preload grand piano samples on first mount
+  useEffect(() => {
+    scrollToMidi(60);
+    pianoSynth.preload();
+  }, [scrollToMidi]);
 
   const stopPreview = useCallback(() => {
     isPlayingRef.current = false;
     setIsPlaying(false);
+    setPlayheadBeat(playheadBeatRef.current);
     activePreviewIdsRef.current.clear();
     pianoSynth.releaseAll();
   }, []);
@@ -146,6 +176,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
 
       if (nextBeat >= totalBeats) {
         playheadBeatRef.current = 0;
+        syncPlayheadDom(0);
         setPlayheadBeat(0);
         stopPreview();
         return;
@@ -160,7 +191,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
         }
       }
 
-      // Trigger notes crossed in (prevBeat, nextBeat]
+      // Trigger notes crossed in [prevBeat, nextBeat]
       for (const note of notes) {
         if (
           !activePreviewIdsRef.current.has(note.id) &&
@@ -174,13 +205,13 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
       }
 
       playheadBeatRef.current = nextBeat;
-      setPlayheadBeat(nextBeat);
+      syncPlayheadDom(nextBeat);
       rafId = requestAnimationFrame(step);
     };
 
     rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
-  }, [isPlaying, bpm, totalBeats, notes, stopPreview]);
+  }, [isPlaying, bpm, totalBeats, notes, stopPreview, syncPlayheadDom]);
 
   const handleTogglePreview = async () => {
     if (isPlaying) {
@@ -191,7 +222,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
     try {
       setErrorMsg(null);
       await Tone.start();
-      await pianoSynth.ensureStarted();
+      await pianoSynth.ensureStarted(true);
     } catch {
       setErrorMsg('Unable to initialize audio playback in this browser.');
       return;
@@ -202,7 +233,6 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
     playheadBeatRef.current = startBeat;
     setPlayheadBeat(startBeat);
 
-    // Trigger notes sitting right at startBeat
     for (const note of notes) {
       if (note.startBeat >= startBeat - 0.04 && note.startBeat <= startBeat + 0.01) {
         activePreviewIdsRef.current.add(note.id);
@@ -226,13 +256,15 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
     const y = e.clientY - rect.top;
 
     const rowIdx = Math.floor(y / ROW_HEIGHT);
-    const midi = CREATOR_MIDI_MAX - rowIdx;
-    if (midi < CREATOR_MIDI_MIN || midi > CREATOR_MIDI_MAX) return;
+    const midi = MIDI_MAX - rowIdx;
+    if (midi < MIDI_MIN || midi > MIDI_MAX) return;
 
     const rawBeat = x / BEAT_WIDTH;
-    const snappedStart = Math.max(0, Math.min(totalBeats - snapBeats, Math.floor(rawBeat / snapBeats) * snapBeats));
+    const snappedStart = Math.max(
+      0,
+      Math.min(totalBeats - snapBeats, Math.floor(rawBeat / snapBeats) * snapBeats)
+    );
 
-    // Prevent exact duplicate overlap at same startBeat + midi
     const existing = notes.find(
       (n) => n.midi === midi && Math.abs(n.startBeat - snappedStart) < 0.01
     );
@@ -265,7 +297,6 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
     onNotesChange(notes.filter((n) => n.id !== id));
   };
 
-  // Drag right edge of note to resize duration
   useEffect(() => {
     if (!resizingState) return;
 
@@ -276,7 +307,10 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
       const x = e.clientX - rect.left;
       const targetEndBeat = snapValue(Math.max(resizingState.startBeat + snapBeats, x / BEAT_WIDTH));
       const clampedEnd = Math.min(totalBeats, targetEndBeat);
-      const nextDuration = Math.max(snapBeats, Number((clampedEnd - resizingState.startBeat).toFixed(3)));
+      const nextDuration = Math.max(
+        snapBeats,
+        Number((clampedEnd - resizingState.startBeat).toFixed(3))
+      );
 
       onNotesChange(
         notes.map((n) => (n.id === resizingState.id ? { ...n, durationBeats: nextDuration } : n))
@@ -314,10 +348,56 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
     const x = e.clientX - rect.left;
     const beat = Math.max(0, Math.min(totalBeats, snapValue(x / BEAT_WIDTH)));
     playheadBeatRef.current = beat;
+    syncPlayheadDom(beat);
     setPlayheadBeat(beat);
     if (isPlayingRef.current) {
       activePreviewIdsRef.current.clear();
       pianoSynth.releaseAll();
+    }
+  };
+
+  const handleAnalyzedSongLoaded = (song: SongData) => {
+    stopPreview();
+    playheadBeatRef.current = 0;
+    syncPlayheadDom(0);
+    setPlayheadBeat(0);
+
+    const targetBpm = song.tempoBpm
+      ? Math.min(200, Math.max(50, Math.round(song.tempoBpm)))
+      : bpm;
+    if (song.tempoBpm) {
+      onBpmChange(targetBpm);
+    }
+
+    const beatsPerSec = targetBpm / 60;
+    const converted: ComposerNote[] = song.notes.map((n, idx) => ({
+      id: `imp-${Date.now()}-${idx}`,
+      midi: Math.min(MIDI_MAX, Math.max(MIDI_MIN, Math.round(n.midi))),
+      startBeat: Math.max(0, Number((n.start * beatsPerSec).toFixed(3))),
+      durationBeats: Math.max(0.15, Number((n.duration * beatsPerSec).toFixed(3))),
+      velocity: n.velocity,
+    }));
+
+    const maxBeatEnd = converted.reduce(
+      (max, n) => Math.max(max, n.startBeat + n.durationBeats),
+      16
+    );
+    const nextTotalBeats = Math.min(1200, Math.max(16, Math.ceil(maxBeatEnd / 4) * 4));
+
+    onTitleChange(song.title);
+    onTotalBeatsChange(nextTotalBeats);
+    onNotesChange(converted);
+    setErrorMsg(null);
+    const tempoLabel = song.tempoBpm ? ` (~${targetBpm} BPM)` : '';
+    setImportBanner(
+      `Analyzed ${converted.length} notes${tempoLabel} from "${song.title}". Edit notes below or open directly in the Player.`
+    );
+
+    if (converted.length > 0) {
+      const avgMidi = Math.round(
+        converted.reduce((sum, n) => sum + n.midi, 0) / converted.length
+      );
+      setTimeout(() => scrollToMidi(avgMidi), 30);
     }
   };
 
@@ -366,7 +446,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
               onChange={(e) => onTitleChange(e.target.value)}
               placeholder="Song title..."
               aria-label="Song title"
-              className="px-3 py-1.5 rounded-lg bg-[#090B10] border border-slate-700/90 text-sm font-medium text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500 w-48 sm:w-56"
+              className="px-3 py-1.5 rounded-lg bg-[#090B10] border border-slate-700/90 text-sm font-medium text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500 w-44 sm:w-52"
             />
 
             <div className="flex items-center gap-2 text-xs text-slate-300">
@@ -401,7 +481,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
               </span>
               <button
                 type="button"
-                onClick={() => onTotalBeatsChange(Math.min(128, totalBeats + 4))}
+                onClick={() => onTotalBeatsChange(Math.min(1200, totalBeats + 4))}
                 title="Add 1 bar (4 beats)"
                 className="p-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80"
               >
@@ -414,6 +494,15 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              onClick={() => setIsImportModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Upload Video / Audio</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => void handleTogglePreview()}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 isPlaying
@@ -421,15 +510,20 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                   : 'bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700'
               }`}
             >
-              {isPlaying ? <Square className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+              {isPlaying ? (
+                <Square className="w-3.5 h-3.5 fill-current" />
+              ) : (
+                <Play className="w-3.5 h-3.5 fill-current" />
+              )}
               <span>{isPlaying ? 'Stop' : 'Preview'}</span>
             </button>
 
-            <button
+              <button
               type="button"
               onClick={() => {
                 stopPreview();
                 playheadBeatRef.current = 0;
+                syncPlayheadDom(0);
                 setPlayheadBeat(0);
               }}
               title="Reset preview playhead"
@@ -440,7 +534,12 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
 
             <button
               type="button"
-              onClick={() => onNotesChange(STARTER_COMPOSITION)}
+              onClick={() => {
+                setImportBanner(null);
+                onTotalBeatsChange(16);
+                onNotesChange(STARTER_COMPOSITION);
+                scrollToMidi(60);
+              }}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700/80 whitespace-nowrap shrink-0"
             >
               <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
@@ -451,6 +550,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
               type="button"
               onClick={() => {
                 stopPreview();
+                setImportBanner(null);
                 onNotesChange([]);
               }}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800/80 hover:bg-red-950/70 hover:text-red-200 hover:border-red-800/80 text-slate-300 text-xs font-medium border border-slate-700/80 whitespace-nowrap shrink-0 transition-colors"
@@ -520,6 +620,23 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
           </span>
         </div>
 
+        {importBanner && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-200 bg-emerald-950/50 border border-emerald-700/70 rounded-lg px-3.5 py-2.5">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span>{importBanner}</span>
+            </div>
+            <button
+              type="button"
+              onClick={handleExportToPlayer}
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-semibold whitespace-nowrap shrink-0"
+            >
+              <span>Play in Visualizer</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
         {errorMsg && (
           <div className="text-xs text-red-300 bg-red-950/60 border border-red-800/80 rounded-lg px-3 py-2">
             {errorMsg}
@@ -527,7 +644,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
         )}
       </section>
 
-      {/* Piano Roll Editor */}
+      {/* Piano Roll Editor (Full 88-key range A0-C8) */}
       <div
         ref={scrollContainerRef}
         className="flex-1 min-h-[340px] bg-[#0B0E15] border border-slate-800/90 rounded-xl overflow-auto relative select-none"
@@ -565,8 +682,9 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
               );
             })}
 
-            {/* Playhead indicator triangle */}
+            {/* Playhead indicator */}
             <div
+              ref={playheadRulerRef}
               className="absolute top-0 bottom-0 w-0.5 bg-red-500 pointer-events-none"
               style={{ left: `${playheadBeat * BEAT_WIDTH}px` }}
             />
@@ -635,29 +753,21 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
               );
             })}
 
-            {/* Vertical Beat & Measure Lines */}
-            {Array.from({ length: Math.floor(totalBeats / snapBeats) }).map((_, idx) => {
-              const beat = idx * snapBeats;
-              const isBar = Math.abs(beat % 4) < 0.001;
-              const isWholeBeat = Math.abs(beat % 1) < 0.001;
-              return (
-                <div
-                  key={idx}
-                  className={`absolute top-0 bottom-0 pointer-events-none border-l ${
-                    isBar
-                      ? 'border-slate-600/80'
-                      : isWholeBeat
-                      ? 'border-slate-800'
-                      : 'border-slate-800/35'
-                  }`}
-                  style={{ left: `${beat * BEAT_WIDTH}px` }}
-                />
-              );
-            })}
+            {/* Vertical Beat, Snap & Measure Lines (CSS gradient for O(1) DOM cost) */}
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                backgroundImage: [
+                  `repeating-linear-gradient(to right, rgba(71, 85, 105, 0.7) 0, rgba(71, 85, 105, 0.7) 1px, transparent 1px, transparent ${BEAT_WIDTH * 4}px)`,
+                  `repeating-linear-gradient(to right, rgba(30, 41, 59, 0.9) 0, rgba(30, 41, 59, 0.9) 1px, transparent 1px, transparent ${BEAT_WIDTH}px)`,
+                  `repeating-linear-gradient(to right, rgba(30, 41, 59, 0.38) 0, rgba(30, 41, 59, 0.38) 1px, transparent 1px, transparent ${BEAT_WIDTH * snapBeats}px)`,
+                ].join(', '),
+              }}
+            />
 
             {/* Placed Notes */}
             {notes.map((note) => {
-              const rowIdx = CREATOR_MIDI_MAX - note.midi;
+              const rowIdx = MIDI_MAX - note.midi;
               if (rowIdx < 0 || rowIdx >= midiRows.length) return null;
               const leftHand = isLeftHandMidi(note.midi);
               const leftPx = note.startBeat * BEAT_WIDTH;
@@ -674,10 +784,10 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                       : 'bg-emerald-500 hover:bg-emerald-400 border-emerald-300/70'
                   }`}
                   style={{
-                    top: `${rowIdx * ROW_HEIGHT + 2}px`,
+                    top: `${rowIdx * ROW_HEIGHT + 1}px`,
                     left: `${leftPx + 1}px`,
                     width: `${widthPx}px`,
-                    height: `${ROW_HEIGHT - 4}px`,
+                    height: `${ROW_HEIGHT - 2}px`,
                   }}
                 >
                   <span className="truncate pointer-events-none">{midiToNoteName(note.midi)}</span>
@@ -696,12 +806,19 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
 
             {/* Live Playhead Vertical Line */}
             <div
+              ref={playheadGridRef}
               className="absolute top-0 bottom-0 w-0.5 bg-red-500 pointer-events-none z-10"
               style={{ left: `${playheadBeat * BEAT_WIDTH}px` }}
             />
           </div>
         </div>
       </div>
+
+      <UploadAudioModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        onSongLoaded={handleAnalyzedSongLoaded}
+      />
     </div>
   );
 };

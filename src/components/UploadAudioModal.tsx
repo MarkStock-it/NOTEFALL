@@ -1,7 +1,14 @@
-import React, { useRef, useState } from 'react';
-import { AlertCircle, FileAudio, Loader2, Music, Upload, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AlertCircle, Cpu, FileAudio, Loader2, Music, Upload, X, Zap } from 'lucide-react';
 import { SongData } from '../types/note';
-import { transcribeAudioFile, TranscriptionProgress } from '../audio/transcriber';
+import {
+  detectWebGpuSupport,
+  type GpuCapabilityInfo,
+  transcribeAudioFile,
+  type TranscriptionEngine,
+  type TranscriptionMode,
+  type TranscriptionProgress,
+} from '../audio/transcriber';
 
 interface UploadAudioModalProps {
   isOpen: boolean;
@@ -9,7 +16,29 @@ interface UploadAudioModalProps {
   onSongLoaded: (song: SongData) => void;
 }
 
-const ACCEPTED_EXTENSIONS = '.mp3,.wav,.m4a,.mp4,.mid,.midi';
+const ACCEPTED_EXTENSIONS = '.mp3,.wav,.m4a,.mp4,.mov,.webm,.ogg,.flac,.aac,.m4v,.mkv,.mid,.midi';
+
+const MODE_OPTIONS: Array<{
+  id: TranscriptionMode;
+  label: string;
+  hint: string;
+}> = [
+  {
+    id: 'expressive',
+    label: 'Expressive',
+    hint: 'Preserves sustain pedal phrasing & soft (pp) emotion',
+  },
+  {
+    id: 'balanced',
+    label: 'Balanced',
+    hint: 'Natural dynamics & balanced sustain decay',
+  },
+  {
+    id: 'clean',
+    label: 'Clean',
+    hint: 'Dry note endings without sustain-pedal extension',
+  },
+];
 
 export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
   isOpen,
@@ -19,19 +48,50 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
+  const [engine, setEngine] = useState<TranscriptionEngine>('transkun-gpu');
+  const [mode, setMode] = useState<TranscriptionMode>('expressive');
+  const [gpuInfo, setGpuInfo] = useState<GpuCapabilityInfo | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState<TranscriptionProgress | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    detectWebGpuSupport().then((info) => {
+      if (!cancelled) setGpuInfo(info);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const handleFile = async (file: File) => {
     const ext = file.name.toLowerCase().split('.').pop() || '';
-    const allowed = ['mp3', 'wav', 'm4a', 'mp4', 'mid', 'midi'];
+    const allowed = [
+      'mp3',
+      'wav',
+      'm4a',
+      'mp4',
+      'mov',
+      'webm',
+      'ogg',
+      'flac',
+      'aac',
+      'm4v',
+      'mkv',
+      'avi',
+      'mid',
+      'midi',
+    ];
     if (!allowed.includes(ext)) {
-      setErrorMsg('Unsupported file format. Please upload an .mp3, .wav, .m4a, .mp4, or .mid file.');
+      setErrorMsg(
+        'Unsupported file format. Please upload an audio/video file (.mp3, .wav, .m4a, .mp4, .mov, .webm) or .mid.'
+      );
       return;
     }
 
@@ -44,7 +104,13 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
     setProgress({ stage: 'decoding', percent: 2, message: 'Preparing file...' });
 
     try {
-      const song = await transcribeAudioFile(file, setProgress, controller.signal);
+      const song = await transcribeAudioFile(
+        file,
+        setProgress,
+        controller.signal,
+        mode,
+        engine
+      );
       onSongLoaded(song);
       setIsProcessing(false);
       setProgress(null);
@@ -79,6 +145,8 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
     onClose();
   };
 
+  const activeHint = MODE_OPTIONS.find((m) => m.id === mode)?.hint ?? '';
+
   return (
     <div
       role="dialog"
@@ -89,13 +157,13 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
       <div className="w-full max-w-lg rounded-xl bg-[#111520] border border-slate-800 shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800/80">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <FileAudio className="w-5 h-5 text-blue-400 shrink-0" />
             <h2
               id="upload-modal-title"
-              className="font-display text-lg font-semibold text-white"
+              className="font-display text-lg font-semibold text-white truncate"
             >
-              Load Audio or MIDI into Player
+              Analyze Video or Audio into Notes
             </h2>
           </div>
           <button
@@ -110,9 +178,95 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
 
         {/* Body */}
         <div className="p-5 space-y-4">
-          <p className="text-sm text-slate-300 leading-relaxed">
-            Works best on solo piano or clean instrumental recordings. Everything runs locally in your browser—files are never uploaded to a server.
-          </p>
+          {/* GPU + Model Selector */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs gap-2">
+              <span className="font-medium text-slate-300">Piano AI Engine</span>
+              {gpuInfo && (
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-medium ${
+                    gpuInfo.hasWebGpu
+                      ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-800/70'
+                      : 'bg-slate-800 text-slate-300 border border-slate-700'
+                  }`}
+                >
+                  {gpuInfo.hasWebGpu ? (
+                    <Zap className="w-3 h-3 text-emerald-400" />
+                  ) : (
+                    <Cpu className="w-3 h-3 text-slate-400" />
+                  )}
+                  <span className="truncate max-w-[200px]">
+                    {gpuInfo.hasWebGpu ? 'WebGPU GPU Ready' : 'CPU WASM Mode'}
+                  </span>
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={isProcessing}
+                onClick={() => setEngine('transkun-gpu')}
+                className={`text-left p-2.5 rounded-lg border transition-colors disabled:opacity-60 ${
+                  engine === 'transkun-gpu'
+                    ? 'bg-blue-950/60 border-blue-500 text-white'
+                    : 'bg-[#090B10] border-slate-800 text-slate-300 hover:border-slate-700'
+                }`}
+              >
+                <div className="text-xs font-semibold flex items-center justify-between gap-1">
+                  <span>Transkun V2 (GPU)</span>
+                  <span className="text-[10px] font-mono text-emerald-400">Pro</span>
+                </div>
+                <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">
+                  Dedicated grand-piano AI with sustain pedal &amp; velocity (~56 MB cached once)
+                </p>
+              </button>
+
+              <button
+                type="button"
+                disabled={isProcessing}
+                onClick={() => setEngine('basic-pitch')}
+                className={`text-left p-2.5 rounded-lg border transition-colors disabled:opacity-60 ${
+                  engine === 'basic-pitch'
+                    ? 'bg-blue-950/60 border-blue-500 text-white'
+                    : 'bg-[#090B10] border-slate-800 text-slate-300 hover:border-slate-700'
+                }`}
+              >
+                <div className="text-xs font-semibold flex items-center justify-between gap-1">
+                  <span>BasicPitch (Fast)</span>
+                  <span className="text-[10px] font-mono text-slate-400">Offline</span>
+                </div>
+                <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">
+                  Built-in lightweight polyphonic model with zero download
+                </p>
+              </button>
+            </div>
+          </div>
+
+          {/* Listening / Pedal Mode Selector */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs gap-2">
+              <span className="font-medium text-slate-300">Pedal &amp; Sensitivity</span>
+              <span className="text-slate-400 truncate">{activeHint}</span>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[#090B10] border border-slate-800">
+              {MODE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={isProcessing}
+                  onClick={() => setMode(opt.id)}
+                  className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors text-center disabled:opacity-60 ${
+                    mode === opt.id
+                      ? 'bg-blue-600 text-white font-semibold'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
 
           {/* Dropzone */}
           <div
@@ -139,7 +293,7 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
                 inputRef.current?.click();
               }
             }}
-            className={`rounded-xl border border-dashed p-7 text-center transition-colors ${
+            className={`rounded-xl border border-dashed p-6 text-center transition-colors ${
               isProcessing
                 ? 'border-slate-700 bg-slate-900/50 cursor-default'
                 : isDragging
@@ -160,16 +314,16 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
             />
 
             {!isProcessing ? (
-              <div className="flex flex-col items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-slate-800/90 border border-slate-700 flex items-center justify-center text-blue-400">
+              <div className="flex flex-col items-center gap-2.5">
+                <div className="w-10 h-10 rounded-full bg-slate-800/90 border border-slate-700 flex items-center justify-center text-blue-400">
                   <Upload className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
                   <p className="text-sm font-medium text-slate-100">
-                    Drop a recording here, or click to choose a file
+                    Drop a video or audio file here, or click to browse
                   </p>
                   <p className="text-xs text-slate-400">
-                    Audio/Video: MP3, WAV, M4A, MP4 (up to 5 min) · Fallback: MID / MIDI
+                    MP4, MOV, WEBM, MP3, WAV, M4A (up to 5 min) · MIDI: .mid
                   </p>
                 </div>
               </div>
@@ -185,9 +339,9 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
                     style={{ width: `${progress?.percent ?? 10}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between text-xs text-slate-400 font-mono tabular-nums">
-                  <span className="font-sans">{progress?.message ?? 'Processing...'}</span>
-                  <span>{progress?.percent ?? 0}%</span>
+                <div className="flex items-center justify-between text-xs text-slate-400 font-mono tabular-nums gap-2">
+                  <span className="font-sans truncate">{progress?.message ?? 'Processing...'}</span>
+                  <span className="shrink-0">{progress?.percent ?? 0}%</span>
                 </div>
               </div>
             )}

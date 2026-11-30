@@ -60,6 +60,10 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ song, initialSpeed }) =>
     pianoSynth.releaseAll();
   }, [song, initialSpeed]);
 
+  useEffect(() => {
+    pianoSynth.preload();
+  }, []);
+
   const handleTogglePlay = useCallback(async () => {
     if (clockRef.current.isPlaying) {
       clockRef.current.isPlaying = false;
@@ -71,7 +75,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ song, initialSpeed }) =>
     try {
       setErrorMsg(null);
       await Tone.start();
-      await pianoSynth.ensureStarted();
+      await pianoSynth.ensureStarted(true);
     } catch {
       clockRef.current.isPlaying = false;
       setIsPlaying(false);
