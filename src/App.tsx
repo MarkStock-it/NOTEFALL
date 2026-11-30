@@ -202,15 +202,15 @@ export default function App() {
   return (
     <div className="min-h-dvh lg:h-dvh bg-[#090B10] text-slate-100 flex flex-col lg:overflow-hidden">
       {/* Top Bar: 3 clean zones (Brand — Nav Links — 1 Primary Action) */}
-      <header className="shrink-0 border-b border-slate-800/80 bg-[#0C0F17]">
+      <header className="sticky top-0 z-40 shrink-0 border-b border-white/10 bg-[#080B13]/85 backdrop-blur-xl">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="font-display text-xl font-bold tracking-tight text-white whitespace-nowrap shrink-0 hover:text-blue-200 transition-colors"
+            className="font-display text-xl font-bold tracking-tight whitespace-nowrap shrink-0 transition-opacity hover:opacity-80"
           >
-            NoteFall
+            <span className="nf-wordmark">NoteFall</span>
           </button>
 
           {/* Zone 2: Concise single-line navigation links */}
@@ -232,7 +232,7 @@ export default function App() {
                   onClick={() => navigate(item.path)}
                   className={`h-14 inline-flex items-center border-b-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
                     active
-                      ? 'border-blue-500 text-white'
+                      ? 'border-cyan-300 text-white drop-shadow-[0_0_12px_rgba(56,189,248,0.55)]'
                       : 'border-transparent text-slate-400 hover:text-slate-100'
                   }`}
                 >
@@ -247,7 +247,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigate(cachedPlaylist ? '/playlist' : '/')}
-              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+              className="px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500 via-sky-500 to-violet-500 hover:brightness-110 text-white text-xs font-bold transition-all shadow-[0_10px_26px_-14px_rgba(56,189,248,0.95)] whitespace-nowrap shrink-0"
             >
               {cachedPlaylist ? 'My Playlist' : 'Build Playlist'}
             </button>
