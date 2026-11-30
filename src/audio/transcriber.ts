@@ -22,7 +22,7 @@ const BASIC_PITCH_SAMPLE_RATE = 22050;
 const BASIC_PITCH_FFT_HOP = 256;
 const BASIC_PITCH_HOP_SAMPLES = BASIC_PITCH_SAMPLE_RATE * 2 - BASIC_PITCH_FFT_HOP - 30 * BASIC_PITCH_FFT_HOP; // 36164
 const TRANSKUN_SAMPLE_RATE = 44100;
-const MAX_AUDIO_DURATION_SECONDS = 310; // ~5 minutes
+const MAX_AUDIO_DURATION_SECONDS = 610; // ~10 minutes
 const MAX_FILE_BYTES = 250 * 1024 * 1024; // 250 MB safety cap
 
 const TRANSKUN_HF_BASE = 'https://huggingface.co/TuesdayCrowd/transkun-onnx/resolve/main/';
@@ -909,7 +909,7 @@ export async function transcribeAudioFile(
 
   if (decoded.duration > MAX_AUDIO_DURATION_SECONDS) {
     throw new Error(
-      `This recording is ${Math.ceil(decoded.duration / 60)} minutes long. Please upload a file under 5 minutes.`
+      `This recording is ${Math.ceil(decoded.duration / 60)} minutes long. Please upload a file under 10 minutes.`
     );
   }
 

@@ -323,7 +323,7 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
                     Drop a video or audio file here, or click to browse
                   </p>
                   <p className="text-xs text-slate-400">
-                    MP4, MOV, WEBM, MP3, WAV, M4A (up to 5 min) · MIDI: .mid
+                    MP4, MOV, WEBM, MP3, WAV, M4A (up to 10 min) · MIDI: .mid
                   </p>
                 </div>
               </div>
