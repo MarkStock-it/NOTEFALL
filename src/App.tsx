@@ -214,7 +214,10 @@ export default function App() {
           </button>
 
           {/* Zone 2: Concise single-line navigation links */}
-          <nav aria-label="Primary navigation" className="flex items-center gap-5 sm:gap-7 overflow-x-auto">
+          <nav
+            aria-label="Primary navigation"
+            className="nf-nav flex items-center gap-5 overflow-x-auto sm:gap-7"
+          >
             {(
               [
                 { path: '/', label: 'Home' },
@@ -231,7 +234,7 @@ export default function App() {
                   type="button"
                   onClick={() => navigate(item.path)}
                   className={`h-14 inline-flex shrink-0 items-center whitespace-nowrap border-b-2 text-xs font-medium transition-colors sm:text-[0.8125rem] ${
-                    item.path === '/logs' ? 'hidden sm:inline-flex' : ''
+                    item.path === '/logs' ? 'nf-nav-logs' : ''
                   } ${
                     active
                       ? 'border-[var(--nf-accent)] text-[var(--nf-ink)]'

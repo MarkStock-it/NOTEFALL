@@ -4,12 +4,14 @@ import {
   Check,
   CloudRain,
   Loader2,
+  Minus,
   Moon,
   Play,
   Sun,
   Zap,
 } from 'lucide-react';
 import { CachedPlaylist, CatalogSongMeta, SkillLevel } from '../types/note';
+import { formatTime } from '../utils/music';
 import { NoteRain, PianoStage } from './PianoStage';
 
 interface TasteHomeScreenProps {
@@ -31,21 +33,25 @@ const SKILL_LEVELS: Array<{
   value: SkillLevel;
   label: string;
   summary: string;
+  hands: string;
 }> = [
   {
     value: 'beginner',
     label: 'Day one',
     summary: 'New to piano, or still learning to read notes.',
+    hands: 'one hand',
   },
   {
     value: 'some experience',
     label: 'Played a little',
     summary: 'A few chords, and simple melodies by ear.',
+    hands: 'hands take turns',
   },
   {
     value: 'intermediate',
     label: 'Both hands',
     summary: 'Comfortable playing hands together at tempo.',
+    hands: 'both, together',
   },
 ];
 
@@ -56,32 +62,25 @@ const MOOD_OPTIONS = [
   { value: 'dramatic', label: 'Dramatic', Icon: Zap },
 ];
 
-function Step({
+function StepHead({
   index,
   title,
   hint,
-  children,
 }: {
   index: string;
   title: string;
   hint: string;
-  children: React.ReactNode;
 }) {
   return (
-    <section className="nf-divide pt-7 first:border-t-0 first:pt-0">
-      <div className="flex items-baseline gap-3">
-        <span className="nf-label nf-num text-[var(--nf-accent)]">{index}</span>
-        <div>
-          <h2 className="font-display text-[1.35rem] leading-tight tracking-tight text-[var(--nf-ink)]">
-            {title}
-          </h2>
-          <p className="mt-1 max-w-[52ch] text-sm leading-relaxed text-[var(--nf-ink-muted)]">
-            {hint}
-          </p>
-        </div>
+    <div className="flex items-baseline gap-4">
+      <span className="nf-label nf-num shrink-0 text-[var(--nf-accent)]">{index}</span>
+      <div className="min-w-0">
+        <h2 className="nf-subhead text-[var(--nf-ink)]">{title}</h2>
+        <p className="mt-1.5 max-w-[54ch] text-sm leading-relaxed text-[var(--nf-ink-muted)]">
+          {hint}
+        </p>
       </div>
-      <div className="mt-4">{children}</div>
-    </section>
+    </div>
   );
 }
 
@@ -142,7 +141,15 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
     document.getElementById('start-run')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const levelLabel = SKILL_LEVELS.find((l) => l.value === level)?.label ?? 'Day one';
+  const levelMeta = SKILL_LEVELS.find((l) => l.value === level) ?? SKILL_LEVELS[0];
+  const maxDuration = Math.max(1, ...catalog.map((song) => song.durationSec));
+  const averageDuration = catalog.length
+    ? catalog.reduce((total, song) => total + song.durationSec, 0) / catalog.length
+    : 0;
+  const estimatedRunMinutes = Math.round(((averageDuration * 5) / 60) * 10) / 10;
+  const chosenMoodNames = MOOD_OPTIONS.filter((m) => likedMoods.includes(m.value)).map(
+    (m) => m.label
+  );
 
   return (
     <div className="flex-1 overflow-y-auto">
@@ -185,22 +192,20 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               ) : (
-                <span className="text-sm text-[var(--nf-ink-muted)]">
-                  No account, no cost.
-                </span>
+                <span className="text-sm text-[var(--nf-ink-muted)]">No account, no cost.</span>
               )}
             </div>
 
-            <dl className="mt-9 flex items-center gap-6">
+            <dl className="mt-9 flex items-center gap-8">
               <div>
                 <dt className="nf-label">Keys played</dt>
-                <dd className="nf-num mt-1 text-lg text-[var(--nf-ink)] tabular-nums">
+                <dd className="nf-num mt-1 text-lg tabular-nums text-[var(--nf-ink)]">
                   {playedKeys}
                 </dd>
               </div>
               <div>
                 <dt className="nf-label">Streak</dt>
-                <dd className="nf-num mt-1 text-lg text-[var(--nf-ink)] tabular-nums">
+                <dd className="nf-num mt-1 text-lg tabular-nums text-[var(--nf-ink)]">
                   {combo > 1 ? `×${combo}` : '—'}
                 </dd>
               </div>
@@ -217,17 +222,30 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
         </div>
       </section>
 
-      {/* ——— Configure, and commit ——— */}
-      <div id="start-run" className="mx-auto max-w-6xl scroll-mt-6 py-12 sm:py-16">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14">
-          <form id="run-form" onSubmit={handleSubmit} className="space-y-8">
-            <Step
-              index="01"
-              title="Where are you starting?"
-              hint="This sets the order of the five pieces, easiest first, and the speed each one opens at."
-            >
-              <div className="grid gap-2 sm:grid-cols-3">
-                {SKILL_LEVELS.map((opt) => {
+      {/* ——— Build the run ——— */}
+      <div id="start-run" className="mx-auto max-w-6xl scroll-mt-6 pt-12 sm:pt-16">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--nf-line)] pb-5">
+          <div>
+            <p className="nf-label">Build your run</p>
+            <h2 className="nf-title mt-2 text-[var(--nf-ink)]">Five pieces, shaped by you.</h2>
+          </div>
+          <p className="max-w-[34ch] text-sm leading-relaxed text-[var(--nf-ink-muted)]">
+            Your level sets the order, easiest first. Moods and pieces nudge what gets chosen.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-14">
+          <form onSubmit={handleSubmit} className="space-y-12 lg:col-start-1 lg:row-start-1">
+            {/* 01 — level */}
+            <section>
+              <StepHead
+                index="01"
+                title="Where are you starting?"
+                hint="This sets the order of the five pieces and the speed each one opens at."
+              />
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                {SKILL_LEVELS.map((opt, index) => {
                   const selected = level === opt.value;
                   return (
                     <button
@@ -235,83 +253,107 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
                       type="button"
                       onClick={() => setLevel(opt.value)}
                       aria-pressed={selected}
-                      className="nf-chip flex-col items-start gap-1 px-4 py-3"
+                      className={`group flex flex-col rounded-xl border px-5 py-4 text-left transition-colors ${
+                        selected
+                          ? 'border-[var(--nf-accent)] bg-[var(--nf-accent-soft)]'
+                          : 'border-[var(--nf-line)] bg-[var(--nf-surface)] hover:border-[var(--nf-line-strong)]'
+                      }`}
                     >
-                      <span className="flex w-full items-center justify-between gap-2">
-                        <span className="font-semibold text-[var(--nf-ink)]">{opt.label}</span>
+                      <span className="flex items-baseline justify-between gap-2">
+                        <span className="nf-label">Level {index + 1}</span>
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            selected ? 'bg-[var(--nf-accent)]' : 'bg-transparent'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </span>
+
+                      <span className="mt-3 block font-display text-[1.6rem] leading-none text-[var(--nf-ink)]">
+                        {opt.label}
+                      </span>
+                      <span className="mt-2 block text-xs leading-relaxed text-[var(--nf-ink-muted)] sm:min-h-[4.2em]">
+                        {opt.summary}
+                      </span>
+
+                      <span className="mt-auto flex items-center gap-1.5 pt-3">
+                        {[0, 1, 2].map((step) => (
+                          <span
+                            key={step}
+                            className={`h-1 flex-1 rounded-full ${
+                              step <= index
+                                ? 'bg-[var(--nf-accent)]'
+                                : 'bg-[var(--nf-ink-muted)]/25'
+                            }`}
+                          />
+                        ))}
+                      </span>
+                      <span className="mt-2 flex items-center justify-between gap-2">
+                        <span className="font-mono text-[11px] text-[var(--nf-ink-muted)]">
+                          {opt.hands}
+                        </span>
                         {selected && (
                           <Check className="h-3.5 w-3.5 shrink-0 text-[var(--nf-accent)]" />
                         )}
-                      </span>
-                      <span className="text-xs leading-relaxed text-[var(--nf-ink-muted)]">
-                        {opt.summary}
                       </span>
                     </button>
                   );
                 })}
               </div>
-            </Step>
+            </section>
 
-            <Step
-              index="02"
-              title="What do you want to hear?"
-              hint="Moods and pieces you like. Skip it and the run stays balanced."
-            >
-              <div className="space-y-5">
-                <div className="flex flex-wrap gap-2">
-                  {MOOD_OPTIONS.map(({ value, label, Icon }) => {
-                    const selected = likedMoods.includes(value);
-                    return (
-                      <button
-                        key={value}
-                        type="button"
-                        onClick={() => toggleMood(value)}
-                        aria-pressed={selected}
-                        className="nf-chip"
-                      >
-                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
+            {/* 02 — mood */}
+            <section>
+              <StepHead
+                index="02"
+                title="What do you want to hear?"
+                hint="Pick a mood, specific pieces, or neither — an empty pick still gets a balanced run."
+              />
 
-                <div>
-                  <p className="nf-label mb-2">Catalog</p>
-                  {catalogLoading ? (
-                    <p className="flex items-center gap-2 py-2 text-sm text-[var(--nf-ink-muted)]">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      Loading the catalog…
-                    </p>
-                  ) : catalogError ? (
-                    <p
-                      role="alert"
-                      className="rounded-lg border border-red-900/70 bg-red-950/30 px-3 py-2 text-sm text-red-200"
+              <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {MOOD_OPTIONS.map(({ value, label, Icon }) => {
+                  const selected = likedMoods.includes(value);
+                  const count = catalog.filter((song) => song.mood === value).length;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => toggleMood(value)}
+                      aria-pressed={selected}
+                      className={`flex flex-col rounded-xl border px-4 py-3 text-left transition-colors ${
+                        selected
+                          ? 'border-[var(--nf-accent)] bg-[var(--nf-accent-soft)]'
+                          : 'border-[var(--nf-line)] bg-[var(--nf-surface)] hover:border-[var(--nf-line-strong)]'
+                      }`}
                     >
-                      {catalogError}
-                    </p>
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      {catalog.map((song) => {
-                        const selected = likedSongIds.includes(song.id);
-                        return (
-                          <button
-                            key={song.id}
-                            type="button"
-                            onClick={() => toggleSong(song.id)}
-                            aria-pressed={selected}
-                            className="nf-chip"
-                          >
-                            <span className="font-medium text-[var(--nf-ink)]">{song.title}</span>
-                            <span className="text-[var(--nf-ink-muted)]">{song.composer}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
+                      <span className="flex items-center gap-2">
+                        <Icon
+                          className={`h-4 w-4 ${
+                            selected ? 'text-[var(--nf-accent)]' : 'text-[var(--nf-ink-muted)]'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span className="block text-sm font-semibold text-[var(--nf-ink)]">
+                          {label}
+                        </span>
+                      </span>
+                      <span className="mt-5 flex items-baseline gap-1.5">
+                        <span
+                          className={`nf-num font-display text-[1.6rem] leading-none ${
+                            selected ? 'text-[var(--nf-accent)]' : 'text-[var(--nf-ink-muted)]'
+                          }`}
+                        >
+                          {count}
+                        </span>
+                        <span className="font-mono text-[11px] text-[var(--nf-ink-muted)]">
+                          {count === 1 ? 'piece' : 'pieces'}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-            </Step>
+            </section>
 
             {generateError && (
               <p
@@ -321,50 +363,150 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
                 {generateError}
               </p>
             )}
-
-            {/* CTA also lives in the rail; this one carries small screens. */}
-            <div className="lg:hidden">
-              <SubmitButton isGenerating={isGenerating} catalogLoading={catalogLoading} />
-            </div>
           </form>
 
-          {/* The rail: what you have chosen so far, and the one action. */}
-          <aside className="lg:sticky lg:top-20 lg:self-start">
-            <div className="nf-card p-5">
-              <p className="nf-label">Your run</p>
-              <dl className="mt-4 space-y-3 text-sm">
+          {/* 03 — the catalog, as a setlist */}
+          <section className="border-t border-[var(--nf-line)] pt-10 lg:col-span-2">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <StepHead
+                index="03"
+                title="Anything you already love?"
+                hint="Optional. Length and difficulty are listed so you can pick something you can finish."
+              />
+              <p className="nf-label shrink-0">
+                {likedSongIds.length
+                  ? `${likedSongIds.length} selected`
+                  : `${catalog.length} pieces`}
+              </p>
+            </div>
+
+            <div className="mt-6">
+              {catalogLoading ? (
+                <div className="flex items-center gap-2 border-t border-[var(--nf-line)] py-6 text-sm text-[var(--nf-ink-muted)]">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Loading the catalog…
+                </div>
+              ) : catalogError ? (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-red-900/70 bg-red-950/30 px-4 py-3 text-sm text-red-200"
+                >
+                  {catalogError}
+                </p>
+              ) : (
+                <ul className="grid border-t border-[var(--nf-line)] lg:grid-cols-2 lg:gap-x-10">
+                  {catalog.map((song, index) => {
+                    const selected = likedSongIds.includes(song.id);
+                    return (
+                      <li key={song.id}>
+                        <button
+                          type="button"
+                          onClick={() => toggleSong(song.id)}
+                          aria-pressed={selected}
+                          className={`group flex w-full items-center gap-3 border-b border-[var(--nf-line)] py-2.5 pl-2 pr-2 text-left transition-colors ${
+                            selected ? 'bg-[var(--nf-accent-soft)]' : 'hover:bg-[var(--nf-surface)]'
+                          }`}
+                        >
+                          <span className="nf-num w-5 shrink-0 font-mono text-[11px] text-[var(--nf-ink-muted)]">
+                            {String(index + 1).padStart(2, '0')}
+                          </span>
+
+                          <span className="min-w-0 flex-1">
+                            <span
+                              className={`block truncate font-display text-[1.05rem] leading-snug ${
+                                selected ? 'text-[var(--nf-accent)]' : 'text-[var(--nf-ink)]'
+                              }`}
+                            >
+                              {song.title}
+                            </span>
+                            <span className="block truncate text-[11px] text-[var(--nf-ink-muted)]">
+                              {song.composer}
+                            </span>
+                          </span>
+
+                          <span className="hidden w-24 shrink-0 sm:block">
+                            <span className="block h-[3px] w-full rounded-full bg-[var(--nf-line-strong)]">
+                              <span
+                                className={`block h-[3px] rounded-full ${
+                                  selected
+                                    ? 'bg-[var(--nf-accent)]'
+                                    : 'bg-[var(--nf-ink-muted)]/70'
+                                }`}
+                                style={{ width: `${(song.durationSec / maxDuration) * 100}%` }}
+                              />
+                            </span>
+                            <span className="nf-num mt-1.5 block font-mono text-[11px] text-[var(--nf-ink-muted)]">
+                              {formatTime(song.durationSec, false)}
+                            </span>
+                          </span>
+
+                          <span className="hidden w-20 shrink-0 text-right font-mono text-[11px] text-[var(--nf-ink-muted)] sm:block">
+                            {song.difficulty}
+                          </span>
+
+                          <span className="w-4 shrink-0 text-[var(--nf-accent)]">
+                            {selected ? <Check className="h-3.5 w-3.5" /> : null}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </section>
+
+          {/* ——— The ticket ——— */}
+          <aside className="lg:sticky lg:top-20 lg:col-start-2 lg:row-start-1 lg:self-start">
+            <div className="nf-card overflow-hidden">
+              <div className="border-b border-[var(--nf-line)] px-5 pb-4 pt-5">
+                <p className="nf-label">Your run</p>
+                <p className="mt-2 flex items-baseline gap-2">
+                  <span className="font-display text-[3rem] leading-none text-[var(--nf-ink)]">
+                    5
+                  </span>
+                  <span className="text-sm text-[var(--nf-ink-muted)]">tracks</span>
+                </p>
+                <p className="nf-num mt-1 font-mono text-[11px] text-[var(--nf-ink-muted)]">
+                  {estimatedRunMinutes > 0
+                    ? `≈ ${estimatedRunMinutes} min of music`
+                    : 'length shown once the catalog loads'}
+                </p>
+              </div>
+
+              <dl className="space-y-2.5 px-5 py-4 text-sm">
                 <div className="flex items-baseline justify-between gap-3">
                   <dt className="text-[var(--nf-ink-muted)]">Level</dt>
-                  <dd className="text-right text-[var(--nf-ink)]">{levelLabel}</dd>
+                  <dd className="text-right text-[var(--nf-ink)]">{levelMeta.label}</dd>
                 </div>
-                <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-[var(--nf-ink-muted)]">Moods</dt>
-                  <dd className="nf-num text-right text-[var(--nf-ink)] tabular-nums">
-                    {likedMoods.length || '—'}
+                <div className="flex items-start justify-between gap-3">
+                  <dt className="shrink-0 text-[var(--nf-ink-muted)]">Mood</dt>
+                  <dd className="text-right text-[var(--nf-ink)]">
+                    {chosenMoodNames.length ? chosenMoodNames.join(', ') : 'any'}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-3">
                   <dt className="text-[var(--nf-ink-muted)]">Pieces picked</dt>
-                  <dd className="nf-num text-right text-[var(--nf-ink)] tabular-nums">
-                    {likedSongIds.length || '—'}
+                  <dd className="nf-num text-right tabular-nums text-[var(--nf-ink)]">
+                    {likedSongIds.length || <Minus className="inline h-3.5 w-3.5" />}
                   </dd>
                 </div>
-                <div className="flex items-baseline justify-between gap-3 border-t border-[var(--nf-line)] pt-3">
-                  <dt className="text-[var(--nf-ink-muted)]">Tracks</dt>
-                  <dd className="nf-num text-right text-[var(--nf-ink)] tabular-nums">5</dd>
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-[var(--nf-ink-muted)]">Hands</dt>
+                  <dd className="text-right text-[var(--nf-ink)]">{levelMeta.hands}</dd>
                 </div>
               </dl>
 
-              <div className="mt-5 hidden lg:block">
+              <div className="border-t border-[var(--nf-line)] px-5 py-4">
                 <SubmitButton isGenerating={isGenerating} catalogLoading={catalogLoading} full />
+                <p className="mt-3 text-[11px] leading-relaxed text-[var(--nf-ink-muted)]">
+                  Saved in this browser. No sign-in, no cost.
+                </p>
               </div>
-
-              <p className="mt-3 text-xs leading-relaxed text-[var(--nf-ink-muted)]">
-                Saved in this browser. No sign-in.
-              </p>
             </div>
           </aside>
         </div>
+
       </div>
 
       <footer className="-mx-4 border-t border-[var(--nf-line)] sm:-mx-6">

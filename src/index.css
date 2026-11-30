@@ -126,6 +126,23 @@
 }
 
 /* The metadata scale: 11-13px, tracked, tabular, >=4.5:1. */
+/* Nav: keep the diagnostics page off phones, and never show a scrollbar
+   track in the bar itself (it still swipes on touch). */
+.nf-nav {
+  scrollbar-width: none;
+}
+.nf-nav::-webkit-scrollbar {
+  display: none;
+}
+.nf-nav-logs {
+  display: none;
+}
+@media (min-width: 640px) {
+  .nf-nav-logs {
+    display: inline-flex;
+  }
+}
+
 .nf-label {
   font-family: var(--font-mono);
   font-size: var(--step--1);
