@@ -200,26 +200,21 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-dvh lg:h-dvh bg-[#070A12] text-slate-100 flex flex-col lg:overflow-hidden relative">
-      {/* Ambient wash so every page shares the stage palette */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(60rem_38rem_at_12%_-12%,rgba(56,189,248,0.10),transparent_62%),radial-gradient(52rem_34rem_at_88%_-6%,rgba(167,139,250,0.10),transparent_62%),radial-gradient(46rem_30rem_at_50%_118%,rgba(16,185,129,0.07),transparent_66%)]"
-      />
-      {/* Top Bar: 3 clean zones (Brand — Nav Links — 1 Primary Action) */}
-      <header className="sticky top-0 z-40 shrink-0 border-b border-white/10 bg-[#080B13]/85 backdrop-blur-xl">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8">
+    <div className="min-h-dvh lg:h-dvh bg-[var(--nf-bg)] text-[var(--nf-ink)] flex flex-col lg:overflow-hidden relative">
+      {/* Masthead: solid, opaque, scrolls away from the content it is not covering */}
+      <header className="sticky top-0 z-40 shrink-0 border-b border-[var(--nf-line)] bg-[var(--nf-bg)]">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-6">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="font-display text-xl font-bold tracking-tight whitespace-nowrap shrink-0 transition-opacity hover:opacity-80"
+            className="font-display inline-flex min-h-[40px] items-center py-2 pr-2 text-[1.4rem] leading-none tracking-tight text-[var(--nf-ink)] whitespace-nowrap shrink-0 transition-opacity hover:opacity-70"
           >
-            <span className="nf-wordmark">NoteFall</span>
+            NoteFall
           </button>
 
           {/* Zone 2: Concise single-line navigation links */}
-          <nav aria-label="Primary navigation" className="flex items-center gap-5 sm:gap-6 overflow-x-auto">
+          <nav aria-label="Primary navigation" className="flex items-center gap-5 sm:gap-7 overflow-x-auto">
             {(
               [
                 { path: '/', label: 'Home' },
@@ -235,10 +230,12 @@ export default function App() {
                   key={item.path}
                   type="button"
                   onClick={() => navigate(item.path)}
-                  className={`h-14 inline-flex items-center border-b-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  className={`h-14 inline-flex shrink-0 items-center whitespace-nowrap border-b-2 text-xs font-medium transition-colors sm:text-[0.8125rem] ${
+                    item.path === '/logs' ? 'hidden sm:inline-flex' : ''
+                  } ${
                     active
-                      ? 'border-cyan-300 text-white drop-shadow-[0_0_12px_rgba(56,189,248,0.55)]'
-                      : 'border-transparent text-slate-400 hover:text-slate-100'
+                      ? 'border-[var(--nf-accent)] text-[var(--nf-ink)]'
+                      : 'border-transparent text-[var(--nf-ink-muted)] hover:text-[var(--nf-ink)]'
                   }`}
                 >
                   {item.label}
@@ -252,7 +249,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigate(cachedPlaylist ? '/playlist' : '/')}
-              className="px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500 via-sky-500 to-violet-500 hover:brightness-110 text-white text-xs font-bold transition-all shadow-[0_10px_26px_-14px_rgba(56,189,248,0.95)] whitespace-nowrap shrink-0"
+              className="nf-btn whitespace-nowrap shrink-0"
             >
               {cachedPlaylist ? 'My Playlist' : 'Build Playlist'}
             </button>
@@ -261,7 +258,7 @@ export default function App() {
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 min-h-0 gap-3">
+      <main className="flex-1 flex flex-col max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-4 min-h-0 gap-3">
         {route === '/' && (
           <TasteHomeScreen
             catalog={catalog}
@@ -290,22 +287,22 @@ export default function App() {
           <>
             {/* Player Sub-header: Active song info + Prev/Next playlist navigation + Hand legend */}
             <div className="shrink-0 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 text-sm text-slate-300 min-w-0">
-                <span className="font-semibold text-white truncate">{currentSong.title}</span>
+              <div className="flex items-center gap-2.5 text-sm text-[var(--nf-ink-muted)] min-w-0">
+                <span className="font-semibold text-[var(--nf-ink)] truncate">{currentSong.title}</span>
                 {currentSong.composer && (
                   <>
-                    <span className="text-slate-600" aria-hidden="true">·</span>
-                    <span className="text-slate-400 text-xs truncate hidden sm:inline">
+                    <span className="text-[var(--nf-ink-muted)]" aria-hidden="true">·</span>
+                    <span className="text-[var(--nf-ink-muted)] text-xs truncate hidden sm:inline">
                       {currentSong.composer}
                     </span>
                   </>
                 )}
-                <span className="text-slate-600" aria-hidden="true">·</span>
-                <span className="text-slate-400 font-mono text-xs tabular-nums whitespace-nowrap">
+                <span className="text-[var(--nf-ink-muted)]" aria-hidden="true">·</span>
+                <span className="text-[var(--nf-ink-muted)] font-mono text-xs tabular-nums whitespace-nowrap">
                   {formatTime(currentSong.duration, false)}
                 </span>
-                <span className="text-slate-600" aria-hidden="true">·</span>
-                <span className="text-slate-400 text-xs tabular-nums whitespace-nowrap">
+                <span className="text-[var(--nf-ink-muted)]" aria-hidden="true">·</span>
+                <span className="text-[var(--nf-ink-muted)] text-xs tabular-nums whitespace-nowrap">
                   {currentSong.notes.length} notes
                 </span>
               </div>
@@ -317,12 +314,12 @@ export default function App() {
                       type="button"
                       disabled={activePlaylistIndex <= 0 || Boolean(loadingSongId)}
                       onClick={() => handlePrevNextSong(-1)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:bg-slate-900 disabled:text-slate-600 text-slate-200 text-xs font-medium border border-white/15 transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--nf-surface-2)] hover:bg-[var(--nf-line)] disabled:bg-[var(--nf-bg-deep)] disabled:text-[var(--nf-ink-muted)] text-[var(--nf-ink)] text-xs font-medium border border-[var(--nf-line-strong)] transition-colors whitespace-nowrap"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                       <span>Previous</span>
                     </button>
-                    <span className="text-xs font-mono text-slate-400 tabular-nums px-1">
+                    <span className="text-xs font-mono text-[var(--nf-ink-muted)] tabular-nums px-1">
                       {activePlaylistIndex + 1}/{cachedPlaylist.playlist.length}
                     </span>
                     <button
@@ -332,7 +329,7 @@ export default function App() {
                         Boolean(loadingSongId)
                       }
                       onClick={() => handlePrevNextSong(1)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:bg-slate-900 disabled:text-slate-600 text-slate-200 text-xs font-medium border border-white/15 transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--nf-surface-2)] hover:bg-[var(--nf-line)] disabled:bg-[var(--nf-bg-deep)] disabled:text-[var(--nf-ink-muted)] text-[var(--nf-ink)] text-xs font-medium border border-[var(--nf-line-strong)] transition-colors whitespace-nowrap"
                     >
                       <span>Next</span>
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -340,7 +337,7 @@ export default function App() {
                   </div>
                 )}
 
-                <div className="flex items-center gap-4 text-xs text-slate-300 whitespace-nowrap">
+                <div className="flex items-center gap-4 text-xs text-[var(--nf-ink-muted)] whitespace-nowrap">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-sm bg-blue-500 inline-block" aria-hidden="true" />
                     <span>Left (&lt; C4)</span>
@@ -372,17 +369,17 @@ export default function App() {
                 {/* Focus Tip Panel */}
                 <section
                   aria-label="Practice Focus Tip"
-                  className="rounded-xl bg-white/[0.035] border border-white/10 p-4 space-y-2"
+                  className="rounded-xl bg-[var(--nf-surface)] border border-[var(--nf-line)] p-4 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Lightbulb className="w-4 h-4 text-amber-400 shrink-0" />
-                      <h2 className="font-display text-sm font-semibold text-white">
+                      <h2 className="font-display text-sm font-semibold text-[var(--nf-ink)]">
                         Focus Tip
                       </h2>
                     </div>
                     {currentSong.difficulty && (
-                      <span className="text-[11px] font-medium capitalize text-slate-400">
+                      <span className="text-[11px] font-medium capitalize text-[var(--nf-ink-muted)]">
                         {currentSong.difficulty}
                         {currentSong.tempoBpm ? ` · ${currentSong.tempoBpm} BPM` : ''}
                       </span>
@@ -390,24 +387,24 @@ export default function App() {
                   </div>
 
                   {activePlaylistItem ? (
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[var(--nf-ink-muted)] leading-relaxed">
                       {activePlaylistItem.focusTip}
                     </p>
                   ) : cachedPlaylist ? (
                     <div className="space-y-2">
-                      <p className="text-xs text-slate-400 leading-relaxed">
+                      <p className="text-xs text-[var(--nf-ink-muted)] leading-relaxed">
                         You are playing {currentSong.title}. Open a song from your playlist to see tailored practice tips.
                       </p>
                       <button
                         type="button"
                         onClick={() => void openPlaylistItem(cachedPlaylist.playlist[0], 0)}
-                        className="text-xs font-medium text-cyan-300 hover:text-cyan-200 underline underline-offset-2"
+                        className="text-xs font-medium text-[var(--nf-accent)] hover:text-[var(--nf-accent)] underline underline-offset-2"
                       >
                         Start Track 1 from your playlist
                       </button>
                     </div>
                   ) : (
-                    <p className="text-xs text-slate-400 leading-relaxed">
+                    <p className="text-xs text-[var(--nf-ink-muted)] leading-relaxed">
                       Slow the tempo down to 0.50x–0.75x and loop one phrase at a time until both hands feel steady.
                     </p>
                   )}

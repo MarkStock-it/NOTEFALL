@@ -29,21 +29,21 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({
   if (!cachedPlaylist || cachedPlaylist.playlist.length === 0) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="w-full max-w-md space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-7 text-center shadow-[0_40px_90px_-60px_rgba(56,189,248,0.9)] backdrop-blur">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-cyan-300/80">
+        <div className="w-full max-w-md space-y-4 rounded-2xl border border-[var(--nf-line)] bg-[var(--nf-surface)] p-7 text-center shadow-[0_40px_90px_-60px_rgba(56,189,248,0.9)] backdrop-blur">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--nf-accent)]/80">
             No run yet
           </p>
-          <h2 className="font-display text-xl font-semibold tracking-tight text-white">
+          <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--nf-ink)]">
             Nothing on the setlist
           </h2>
-          <p className="text-sm leading-relaxed text-slate-400">
+          <p className="text-sm leading-relaxed text-[var(--nf-ink-muted)]">
             Pick your level and the music you like on the home stage to build a five-track
             learning run.
           </p>
           <button
             type="button"
             onClick={onEditPreferences}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-sky-500 to-violet-500 px-5 py-2.5 text-sm font-bold text-white shadow-[0_18px_40px_-20px_rgba(56,189,248,0.95)] transition-transform hover:-translate-y-0.5"
+            className="nf-btn"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Build my run</span>
@@ -60,16 +60,15 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({
       <div className="mx-auto max-w-5xl space-y-5">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-cyan-300/80">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--nf-accent)]/80">
               Your run · {cachedPlaylist.playlist.length} tracks
             </p>
-            <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-white">
-              Easiest first,{' '}
-              <span className="nf-wordmark">hardest last</span>
+            <h1 className="nf-title mt-2 text-[var(--nf-ink)]">
+              Easiest first, <em className="italic text-[var(--nf-accent)]">hardest last</em>
             </h1>
-            <p className="mt-1.5 text-xs text-slate-400 sm:text-sm">
+            <p className="mt-1.5 text-xs text-[var(--nf-ink-muted)] sm:text-sm">
               Tuned for{' '}
-              <span className="font-medium capitalize text-cyan-200">{cachedPlaylist.level}</span>{' '}
+              <span className="font-medium capitalize text-[var(--nf-accent)]">{cachedPlaylist.level}</span>{' '}
               practice · pick a track to drop into the falling-notes stage.
             </p>
           </div>
@@ -77,7 +76,7 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({
           <button
             type="button"
             onClick={onEditPreferences}
-            className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-slate-200 backdrop-blur transition-colors hover:border-cyan-300/50 hover:bg-white/[0.08] sm:self-auto sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-[var(--nf-line-strong)] bg-[var(--nf-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--nf-ink)] backdrop-blur transition-colors hover:border-[var(--nf-accent)] hover:bg-[var(--nf-surface-2)] sm:self-auto sm:text-sm"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>New run</span>
@@ -110,7 +109,7 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({
             const difficulty = meta?.difficulty ?? 'beginner';
             const badgeStyle =
               DIFFICULTY_STYLES[difficulty] ??
-              'bg-white/[0.06] text-slate-300 border-white/15';
+              'bg-[var(--nf-surface-2)] text-[var(--nf-ink-muted)] border-[var(--nf-line-strong)]';
             const isLoading = loadingSongId === item.songId;
 
             return (
@@ -119,11 +118,13 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({
                 type="button"
                 disabled={Boolean(loadingSongId)}
                 onClick={() => onSelectSong(item, idx)}
-                className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-300/45 hover:bg-white/[0.06] hover:shadow-[0_30px_60px_-40px_rgba(56,189,248,0.95)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 disabled:opacity-70"
+                className={`group relative overflow-hidden rounded-xl border border-[var(--nf-line)] bg-[var(--nf-surface)] p-5 text-left transition-colors hover:border-[var(--nf-line-strong)] hover:bg-[var(--nf-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nf-accent)] disabled:opacity-70 ${
+                  idx === 0 ? 'md:col-span-2' : ''
+                }`}
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-2 -top-4 font-display text-[5rem] font-bold leading-none text-white/[0.04] transition-colors group-hover:text-cyan-300/10"
+                  className="pointer-events-none absolute -right-2 -top-4 font-display text-[5rem] font-bold leading-none text-[var(--nf-ink)]/[0.04] transition-colors group-hover:text-[var(--nf-accent)]/10"
                 >
                   {String(idx + 1).padStart(2, '0')}
                 </span>
@@ -132,35 +133,35 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({
                   <div className="relative space-y-2.5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
+                        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--nf-ink-muted)]">
                           Track {String(idx + 1).padStart(2, '0')}
                           {meta ? ` · ${meta.mood} · ${formatTime(meta.durationSec, false)}` : ''}
                         </p>
-                        <h2 className="mt-1 truncate font-display text-lg font-semibold text-white transition-colors group-hover:text-cyan-100">
+                        <h2 className="mt-1 truncate font-display text-lg font-semibold text-[var(--nf-ink)] transition-colors group-hover:text-[var(--nf-accent)]">
                           {meta?.title ?? item.songId}
                         </h2>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-[var(--nf-ink-muted)]">
                           {meta?.composer ?? 'Public Domain'}
                         </p>
                       </div>
 
                       <span
-                        className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-semibold capitalize tracking-wide ${badgeStyle}`}
+                        className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize tracking-wide ${badgeStyle}`}
                       >
                         {difficulty}
                       </span>
                     </div>
 
-                    <p className="text-sm leading-relaxed text-slate-300">{item.reason}</p>
+                    <p className="text-sm leading-relaxed text-[var(--nf-ink-muted)]">{item.reason}</p>
                   </div>
 
-                  <div className="relative flex items-center justify-between border-t border-white/10 pt-3 text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-slate-300">
-                      <Gauge className="h-3.5 w-3.5 text-cyan-300" />
+                  <div className="relative flex items-center justify-between border-t border-[var(--nf-line)] pt-3 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-[var(--nf-ink-muted)]">
+                      <Gauge className="h-3.5 w-3.5 text-[var(--nf-accent)]" />
                       <span>Start at {item.startSpeed.toFixed(2)}x</span>
                     </span>
 
-                    <span className="inline-flex items-center gap-2 font-semibold text-cyan-300 transition-colors group-hover:text-cyan-200">
+                    <span className="inline-flex items-center gap-2 font-semibold text-[var(--nf-accent)] transition-colors group-hover:text-[var(--nf-accent)]">
                       {isLoading ? (
                         <>
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -168,7 +169,7 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({
                         </>
                       ) : (
                         <>
-                          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-cyan-300/40 bg-cyan-400/10 transition-transform group-hover:scale-105">
+                          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--nf-accent)] bg-[var(--nf-accent-soft)] transition-transform group-hover:scale-105">
                             <Play className="h-3 w-3 fill-current" />
                           </span>
                           <span>Practice</span>

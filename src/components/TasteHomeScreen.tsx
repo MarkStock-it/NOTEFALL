@@ -1,5 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Loader2, Play, Sparkles, Trophy, Waves } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  CloudRain,
+  Loader2,
+  Moon,
+  Play,
+  Sun,
+  Zap,
+} from 'lucide-react';
 import { CachedPlaylist, CatalogSongMeta, SkillLevel } from '../types/note';
 import { NoteRain, PianoStage } from './PianoStage';
 
@@ -21,61 +30,58 @@ interface TasteHomeScreenProps {
 const SKILL_LEVELS: Array<{
   value: SkillLevel;
   label: string;
-  tagline: string;
   summary: string;
-  glyph: string;
 }> = [
   {
     value: 'beginner',
     label: 'Day one',
-    tagline: 'Level 01',
-    summary: 'Brand new to piano or still learning to read notes.',
-    glyph: '✦',
+    summary: 'New to piano, or still learning to read notes.',
   },
   {
     value: 'some experience',
-    label: 'Can play a tune',
-    tagline: 'Level 02',
-    summary: 'Know a few chords and can follow a simple melody.',
-    glyph: '✦✦',
+    label: 'Played a little',
+    summary: 'A few chords, and simple melodies by ear.',
   },
   {
     value: 'intermediate',
-    label: 'Two hands, no fear',
-    tagline: 'Level 03',
-    summary: 'Comfortable playing both hands together at tempo.',
-    glyph: '✦✦✦',
+    label: 'Both hands',
+    summary: 'Comfortable playing hands together at tempo.',
   },
 ];
 
 const MOOD_OPTIONS = [
-  { value: 'calm', label: 'Calm', glyph: '🌙' },
-  { value: 'happy', label: 'Happy', glyph: '☀️' },
-  { value: 'sad', label: 'Sad', glyph: '🌧️' },
-  { value: 'dramatic', label: 'Dramatic', glyph: '⚡' },
+  { value: 'calm', label: 'Calm', Icon: Moon },
+  { value: 'happy', label: 'Happy', Icon: Sun },
+  { value: 'sad', label: 'Sad', Icon: CloudRain },
+  { value: 'dramatic', label: 'Dramatic', Icon: Zap },
 ];
 
-function StepLabel({
+function Step({
   index,
   title,
   hint,
+  children,
 }: {
   index: string;
   title: string;
   hint: string;
+  children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-3">
-      <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-cyan-300/40 bg-cyan-400/10 font-mono text-[11px] font-bold text-cyan-200 shadow-[0_0_18px_-4px_rgba(56,189,248,0.8)]">
-        {index}
-      </span>
-      <div className="space-y-1">
-        <h2 className="font-display text-base font-semibold tracking-tight text-white sm:text-lg">
-          {title}
-        </h2>
-        <p className="text-xs leading-relaxed text-slate-400 sm:text-sm">{hint}</p>
+    <section className="nf-divide pt-7 first:border-t-0 first:pt-0">
+      <div className="flex items-baseline gap-3">
+        <span className="nf-label nf-num text-[var(--nf-accent)]">{index}</span>
+        <div>
+          <h2 className="font-display text-[1.35rem] leading-tight tracking-tight text-[var(--nf-ink)]">
+            {title}
+          </h2>
+          <p className="mt-1 max-w-[52ch] text-sm leading-relaxed text-[var(--nf-ink-muted)]">
+            {hint}
+          </p>
+        </div>
       </div>
-    </div>
+      <div className="mt-4">{children}</div>
+    </section>
   );
 }
 
@@ -96,16 +102,15 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
   );
 
   const [playedKeys, setPlayedKeys] = useState(0);
-  const [combo, setCombo] = useState(0);
   const lastNoteAt = useRef(0);
+  const [combo, setCombo] = useState(0);
   const comboTimer = useRef<number | null>(null);
 
   const handleNotePlayed = useCallback(() => {
-    const now = Date.now();
     setPlayedKeys((count) => count + 1);
+    const now = Date.now();
     setCombo((current) => (now - lastNoteAt.current < 1100 ? current + 1 : 1));
     lastNoteAt.current = now;
-
     if (comboTimer.current) window.clearTimeout(comboTimer.current);
     comboTimer.current = window.setTimeout(() => setCombo(0), 2400);
   }, []);
@@ -137,269 +142,271 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
     document.getElementById('start-run')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const levelLabel = SKILL_LEVELS.find((l) => l.value === level)?.label ?? 'Day one';
+
   return (
     <div className="flex-1 overflow-y-auto">
-      {/* ——— Hero: the playable stage ——— */}
-      <section className="relative -mx-4 -mt-4 overflow-hidden border-b border-white/5 bg-[#070A12] sm:-mx-6">
-        <div className="nf-aurora pointer-events-none absolute inset-0" aria-hidden="true" />
+      {/* ——— The stage: a real keyboard you can play ——— */}
+      <section className="nf-stage relative -mx-4 -mt-4 overflow-hidden border-b border-[var(--nf-line)] sm:-mx-6">
         <NoteRain />
         <div
-          className="nf-grid-floor pointer-events-none absolute inset-x-0 bottom-0 h-64 opacity-70"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_-10%,transparent_35%,rgba(4,6,12,0.85)_92%)]"
+          className="nf-grid-floor pointer-events-none absolute inset-x-0 bottom-0 h-64"
           aria-hidden="true"
         />
 
-        <div className="relative z-10 mx-auto max-w-4xl px-4 pb-[178px] pt-10 text-center sm:px-6 sm:pb-[214px] sm:pt-16">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-cyan-200/90 backdrop-blur">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-cyan-300" />
-            </span>
-            Free piano studio · SDG 4 &amp; 10
-          </span>
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-[176px] pt-10 sm:px-6 sm:pb-[214px] sm:pt-16">
+          <div className="max-w-[42rem]">
+            <p className="nf-label">Free piano studio · SDG 4 &amp; 10</p>
 
-          <h1 className="mt-5 font-display text-[2.9rem] font-bold leading-[0.95] tracking-[-0.045em] sm:text-7xl">
-            <span className="nf-wordmark">NoteFall</span>
-          </h1>
+            <h1 className="nf-display mt-4 text-[var(--nf-ink)]">
+              Practice that sounds
+              <br />
+              like progress.
+            </h1>
 
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-lg">
-            Practice that feels like play. Tap the piano below — it is live, with real
-            sampled keys — then build a five-song run that grows with you.
-          </p>
+            <p className="nf-lede mt-5">
+              Five pieces chosen for your level, falling in time with a piano you can play
+              yourself. Tap a key below — the sound is a real sampled grand.
+            </p>
 
-          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <button
-              type="button"
-              onClick={scrollToSetup}
-              className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-sky-500 to-violet-500 px-6 py-3.5 text-sm font-bold text-white shadow-[0_18px_40px_-18px_rgba(56,189,248,0.9)] transition-transform hover:-translate-y-0.5 active:translate-y-0 sm:w-auto"
-            >
-              <Play className="h-4 w-4" fill="currentColor" />
-              Start my run
-            </button>
-            {cachedPlaylist && (
-              <button
-                type="button"
-                onClick={onOpenSavedPlaylist}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-3.5 text-sm font-semibold text-slate-100 backdrop-blur transition-colors hover:border-cyan-300/50 hover:bg-white/[0.08] sm:w-auto"
-              >
-                Resume saved playlist
-                <ArrowRight className="h-4 w-4" />
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <button type="button" onClick={scrollToSetup} className="nf-btn nf-btn-lg">
+                <Play className="h-3.5 w-3.5" fill="currentColor" />
+                Build my run
               </button>
-            )}
-          </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
-            <span className="inline-flex items-center gap-1.5">
-              <Waves className="h-3 w-3 text-cyan-400" />
-              Keys played {playedKeys}
-            </span>
-            <span
-              className={`inline-flex items-center gap-1.5 transition-opacity ${
-                combo > 1 ? 'opacity-100' : 'opacity-40'
-              }`}
-            >
-              <Trophy className={`h-3 w-3 ${combo > 1 ? 'text-amber-300' : 'text-slate-500'}`} />
-              {combo > 1 ? `Combo ×${combo}` : 'Combo'}
-            </span>
-            <span className="hidden sm:inline-flex">A–K to play</span>
+              {cachedPlaylist ? (
+                <button
+                  type="button"
+                  onClick={onOpenSavedPlaylist}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--nf-ink-muted)] underline-offset-4 transition-colors hover:text-[var(--nf-ink)] hover:underline"
+                >
+                  Resume saved playlist
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              ) : (
+                <span className="text-sm text-[var(--nf-ink-muted)]">
+                  No account, no cost.
+                </span>
+              )}
+            </div>
+
+            <dl className="mt-9 flex items-center gap-6">
+              <div>
+                <dt className="nf-label">Keys played</dt>
+                <dd className="nf-num mt-1 text-lg text-[var(--nf-ink)] tabular-nums">
+                  {playedKeys}
+                </dd>
+              </div>
+              <div>
+                <dt className="nf-label">Streak</dt>
+                <dd className="nf-num mt-1 text-lg text-[var(--nf-ink)] tabular-nums">
+                  {combo > 1 ? `×${combo}` : '—'}
+                </dd>
+              </div>
+              <div className="hidden sm:block">
+                <dt className="nf-label">Typing</dt>
+                <dd className="mt-1 text-sm text-[var(--nf-ink-muted)]">A – K</dd>
+              </div>
+            </dl>
           </div>
         </div>
 
-        {/* The keyboard itself, pinned to the bottom of the stage */}
-        <div className="absolute inset-x-0 bottom-0 z-20 mx-auto max-w-6xl px-2 sm:px-6">
+        <div className="absolute inset-x-0 bottom-0 z-20">
           <PianoStage onNotePlayed={handleNotePlayed} />
         </div>
       </section>
 
-      {/* ——— Configure the run ——— */}
-      <div id="start-run" className="mx-auto max-w-4xl scroll-mt-6 space-y-5 py-8">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-cyan-300/80">
-              Build your run
-            </p>
-            <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-white">
-              Three quick choices, five songs
-            </h2>
-          </div>
-          <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200">
-            Saved locally
-          </span>
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-8 rounded-2xl border border-white/10 bg-white/[0.03] p-5 shadow-[0_40px_90px_-60px_rgba(56,189,248,0.9)] backdrop-blur-sm sm:p-8"
-        >
-          {/* Step 1: skill level */}
-          <div className="space-y-4">
-            <StepLabel
+      {/* ——— Configure, and commit ——— */}
+      <div id="start-run" className="mx-auto max-w-6xl scroll-mt-6 py-12 sm:py-16">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14">
+          <form id="run-form" onSubmit={handleSubmit} className="space-y-8">
+            <Step
               index="01"
-              title="Choose your level"
-              hint="We order your five songs from easiest to hardest and pick a comfortable starting speed."
-            />
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {SKILL_LEVELS.map((opt) => {
-                const selected = level === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setLevel(opt.value)}
-                    aria-pressed={selected}
-                    className={`group relative overflow-hidden rounded-xl border p-4 text-left transition-all ${
-                      selected
-                        ? 'border-cyan-300/70 bg-cyan-400/10 shadow-[0_0_30px_-12px_rgba(56,189,248,0.9)]'
-                        : 'border-white/10 bg-[#0A0E18] hover:-translate-y-0.5 hover:border-white/25 hover:bg-[#0D1220]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
-                        {opt.tagline}
-                      </span>
-                      <span
-                        className={`font-mono text-[10px] tracking-[0.24em] ${
-                          selected ? 'text-cyan-300' : 'text-slate-600'
-                        }`}
-                        aria-hidden="true"
-                      >
-                        {opt.glyph}
-                      </span>
-                    </div>
-                    <div className="mt-2 flex items-center gap-2">
-                      <span className="text-sm font-semibold text-white">{opt.label}</span>
-                      {selected && <Check className="h-4 w-4 shrink-0 text-cyan-300" />}
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-400">{opt.summary}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Step 2: moods + catalog */}
-          <div className="space-y-5 border-t border-white/5 pt-7">
-            <StepLabel
-              index="02"
-              title="Pick your vibe"
-              hint="Choose moods and pieces you actually like — or skip it and we will pick a balanced mix."
-            />
-
-            <div className="space-y-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
-                Moods
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {MOOD_OPTIONS.map((mood) => {
-                  const selected = likedMoods.includes(mood.value);
+              title="Where are you starting?"
+              hint="This sets the order of the five pieces, easiest first, and the speed each one opens at."
+            >
+              <div className="grid gap-2 sm:grid-cols-3">
+                {SKILL_LEVELS.map((opt) => {
+                  const selected = level === opt.value;
                   return (
                     <button
-                      key={mood.value}
+                      key={opt.value}
                       type="button"
-                      onClick={() => toggleMood(mood.value)}
+                      onClick={() => setLevel(opt.value)}
                       aria-pressed={selected}
-                      className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-medium transition-all sm:text-sm ${
-                        selected
-                          ? 'border-emerald-300/70 bg-emerald-400/15 text-emerald-100 shadow-[0_0_24px_-12px_rgba(52,211,153,0.9)]'
-                          : 'border-white/10 bg-[#0A0E18] text-slate-300 hover:border-white/25'
-                      }`}
+                      className="nf-chip flex-col items-start gap-1 px-4 py-3"
                     >
-                      <span aria-hidden="true">{mood.glyph}</span>
-                      {mood.label}
+                      <span className="flex w-full items-center justify-between gap-2">
+                        <span className="font-semibold text-[var(--nf-ink)]">{opt.label}</span>
+                        {selected && (
+                          <Check className="h-3.5 w-3.5 shrink-0 text-[var(--nf-accent)]" />
+                        )}
+                      </span>
+                      <span className="text-xs leading-relaxed text-[var(--nf-ink-muted)]">
+                        {opt.summary}
+                      </span>
                     </button>
                   );
                 })}
               </div>
-            </div>
+            </Step>
 
-            <div className="space-y-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
-                Catalog songs
-              </span>
-              {catalogLoading ? (
-                <div className="flex items-center gap-2 py-3 text-xs text-slate-400">
-                  <Loader2 className="h-4 w-4 animate-spin text-cyan-400" />
-                  <span>Loading song catalog…</span>
-                </div>
-              ) : catalogError ? (
-                <p className="rounded-lg border border-red-800/80 bg-red-950/50 px-3 py-2 text-xs text-red-300">
-                  {catalogError}
-                </p>
-              ) : (
+            <Step
+              index="02"
+              title="What do you want to hear?"
+              hint="Moods and pieces you like. Skip it and the run stays balanced."
+            >
+              <div className="space-y-5">
                 <div className="flex flex-wrap gap-2">
-                  {catalog.map((song) => {
-                    const selected = likedSongIds.includes(song.id);
+                  {MOOD_OPTIONS.map(({ value, label, Icon }) => {
+                    const selected = likedMoods.includes(value);
                     return (
                       <button
-                        key={song.id}
+                        key={value}
                         type="button"
-                        onClick={() => toggleSong(song.id)}
+                        onClick={() => toggleMood(value)}
                         aria-pressed={selected}
-                        className={`rounded-lg border px-3.5 py-2 text-left text-xs font-medium transition-all ${
-                          selected
-                            ? 'border-violet-300/60 bg-violet-400/15 text-violet-100 shadow-[0_0_24px_-14px_rgba(167,139,250,0.9)]'
-                            : 'border-white/10 bg-[#0A0E18] text-slate-300 hover:border-white/25'
-                        }`}
+                        className="nf-chip"
                       >
-                        <span className="font-semibold">{song.title}</span>
-                        <span className="mx-1.5 text-slate-500" aria-hidden="true">
-                          ·
-                        </span>
-                        <span className="text-slate-400">{song.composer}</span>
+                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                        {label}
                       </button>
                     );
                   })}
                 </div>
-              )}
+
+                <div>
+                  <p className="nf-label mb-2">Catalog</p>
+                  {catalogLoading ? (
+                    <p className="flex items-center gap-2 py-2 text-sm text-[var(--nf-ink-muted)]">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      Loading the catalog…
+                    </p>
+                  ) : catalogError ? (
+                    <p
+                      role="alert"
+                      className="rounded-lg border border-red-900/70 bg-red-950/30 px-3 py-2 text-sm text-red-200"
+                    >
+                      {catalogError}
+                    </p>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      {catalog.map((song) => {
+                        const selected = likedSongIds.includes(song.id);
+                        return (
+                          <button
+                            key={song.id}
+                            type="button"
+                            onClick={() => toggleSong(song.id)}
+                            aria-pressed={selected}
+                            className="nf-chip"
+                          >
+                            <span className="font-medium text-[var(--nf-ink)]">{song.title}</span>
+                            <span className="text-[var(--nf-ink-muted)]">{song.composer}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </Step>
+
+            {generateError && (
+              <p
+                role="alert"
+                className="rounded-lg border border-red-900/70 bg-red-950/30 px-4 py-3 text-sm text-red-200"
+              >
+                {generateError}
+              </p>
+            )}
+
+            {/* CTA also lives in the rail; this one carries small screens. */}
+            <div className="lg:hidden">
+              <SubmitButton isGenerating={isGenerating} catalogLoading={catalogLoading} />
             </div>
-          </div>
+          </form>
 
-          {generateError && (
-            <div
-              role="alert"
-              className="rounded-lg border border-red-800/80 bg-red-950/60 px-4 py-3 text-xs text-red-200 sm:text-sm"
-            >
-              {generateError}
+          {/* The rail: what you have chosen so far, and the one action. */}
+          <aside className="lg:sticky lg:top-20 lg:self-start">
+            <div className="nf-card p-5">
+              <p className="nf-label">Your run</p>
+              <dl className="mt-4 space-y-3 text-sm">
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-[var(--nf-ink-muted)]">Level</dt>
+                  <dd className="text-right text-[var(--nf-ink)]">{levelLabel}</dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-[var(--nf-ink-muted)]">Moods</dt>
+                  <dd className="nf-num text-right text-[var(--nf-ink)] tabular-nums">
+                    {likedMoods.length || '—'}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-[var(--nf-ink-muted)]">Pieces picked</dt>
+                  <dd className="nf-num text-right text-[var(--nf-ink)] tabular-nums">
+                    {likedSongIds.length || '—'}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-3 border-t border-[var(--nf-line)] pt-3">
+                  <dt className="text-[var(--nf-ink-muted)]">Tracks</dt>
+                  <dd className="nf-num text-right text-[var(--nf-ink)] tabular-nums">5</dd>
+                </div>
+              </dl>
+
+              <div className="mt-5 hidden lg:block">
+                <SubmitButton isGenerating={isGenerating} catalogLoading={catalogLoading} full />
+              </div>
+
+              <p className="mt-3 text-xs leading-relaxed text-[var(--nf-ink-muted)]">
+                Saved in this browser. No sign-in.
+              </p>
             </div>
-          )}
-
-          {/* Step 3: launch */}
-          <div className="flex flex-col gap-3 border-t border-white/5 pt-7 sm:flex-row sm:items-center sm:justify-between">
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
-              03 · Your five-song path is saved for instant return
-            </span>
-
-            <button
-              type="submit"
-              disabled={isGenerating || catalogLoading}
-              className="group inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-cyan-500 via-sky-500 to-violet-500 px-6 py-3 text-sm font-bold text-white shadow-[0_18px_40px_-20px_rgba(56,189,248,0.95)] transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:from-slate-800 disabled:via-slate-800 disabled:to-slate-800 disabled:text-slate-500 disabled:shadow-none"
-            >
-              {isGenerating ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Composing your run…</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-4 w-4" />
-                  <span>Generate my run</span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </>
-              )}
-            </button>
-          </div>
-        </form>
-
-        <p className="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-[11px] leading-relaxed text-slate-500">
-          NoteFall supports UN SDG 4 (Quality Education) and SDG 10 (Reduced Inequalities): piano
-          lessons are expensive and many learners have no teacher, so this gives them a free,
-          personalised, slow-and-visual way to learn.
-        </p>
+          </aside>
+        </div>
       </div>
+
+      <footer className="-mx-4 border-t border-[var(--nf-line)] sm:-mx-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 sm:flex-row sm:items-end sm:justify-between sm:px-6">
+          <p className="max-w-[52ch] text-sm leading-relaxed text-[var(--nf-ink-muted)]">
+            NoteFall is a free visual piano studio: lessons cost money and many learners have no
+            teacher, so practice here is guided, slow and personal. It supports UN SDG 4 (quality
+            education) and SDG 10 (reduced inequalities).
+          </p>
+          <p className="nf-label shrink-0">SDG 4 · SDG 10 · 2026</p>
+        </div>
+      </footer>
     </div>
   );
 };
+
+function SubmitButton({
+  isGenerating,
+  catalogLoading,
+  full,
+}: {
+  isGenerating: boolean;
+  catalogLoading: boolean;
+  full?: boolean;
+}) {
+  return (
+    <button
+      type="submit"
+      disabled={isGenerating || catalogLoading}
+      className={`nf-btn ${full ? 'w-full' : ''}`}
+    >
+      {isGenerating ? (
+        <>
+          <Loader2 className="h-4 w-4 animate-spin" />
+          Building your run…
+        </>
+      ) : (
+        <>
+          Generate my run
+          <ArrowRight className="h-3.5 w-3.5" />
+        </>
+      )}
+    </button>
+  );
+}

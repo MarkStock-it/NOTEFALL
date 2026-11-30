@@ -436,7 +436,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
   return (
     <div className="flex flex-col flex-1 gap-4 min-h-0">
       {/* Creator Toolbar */}
-      <section className="bg-white/[0.035] border border-white/10 rounded-xl p-4 space-y-3">
+      <section className="bg-[var(--nf-surface)] border border-[var(--nf-line)] rounded-xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Song Title + BPM + Measures */}
           <div className="flex flex-wrap items-center gap-3">
@@ -446,11 +446,11 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
               onChange={(e) => onTitleChange(e.target.value)}
               placeholder="Song title..."
               aria-label="Song title"
-              className="px-3 py-1.5 rounded-lg bg-[#070A12] border border-white/15 text-sm font-medium text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500 w-44 sm:w-52"
+              className="px-3 py-1.5 rounded-lg bg-[var(--nf-bg)] border border-[var(--nf-line-strong)] text-sm font-medium text-[var(--nf-ink)] placeholder:text-[var(--nf-ink-muted)] focus:outline-none focus:border-blue-500 w-44 sm:w-52"
             />
 
-            <div className="flex items-center gap-2 text-xs text-slate-300">
-              <label htmlFor="bpm-input" className="text-slate-400">
+            <div className="flex items-center gap-2 text-xs text-[var(--nf-ink-muted)]">
+              <label htmlFor="bpm-input" className="text-[var(--nf-ink-muted)]">
                 BPM
               </label>
               <input
@@ -462,28 +462,28 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                 onChange={(e) =>
                   onBpmChange(Math.min(200, Math.max(50, Number(e.target.value) || 110)))
                 }
-                className="w-16 px-2 py-1.5 rounded-lg bg-[#070A12] border border-white/15 font-mono text-xs text-white tabular-nums focus:outline-none focus:border-blue-500"
+                className="w-16 px-2 py-1.5 rounded-lg bg-[var(--nf-bg)] border border-[var(--nf-line-strong)] font-mono text-xs text-[var(--nf-ink)] tabular-nums focus:outline-none focus:border-blue-500"
               />
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs text-slate-300">
-              <span className="text-slate-400">Bars</span>
+            <div className="flex items-center gap-1.5 text-xs text-[var(--nf-ink-muted)]">
+              <span className="text-[var(--nf-ink-muted)]">Bars</span>
               <button
                 type="button"
                 onClick={() => onTotalBeatsChange(Math.max(8, totalBeats - 4))}
                 title="Remove 1 bar (4 beats)"
-                className="p-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/15"
+                className="p-1.5 rounded-md bg-[var(--nf-surface-2)] hover:bg-[var(--nf-line)] text-[var(--nf-ink)] border border-[var(--nf-line-strong)]"
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
-              <span className="font-mono tabular-nums px-1.5 text-slate-100">
+              <span className="font-mono tabular-nums px-1.5 text-[var(--nf-ink)]">
                 {totalBeats / 4} ({totalSeconds.toFixed(1)}s)
               </span>
               <button
                 type="button"
                 onClick={() => onTotalBeatsChange(Math.min(1200, totalBeats + 4))}
                 title="Add 1 bar (4 beats)"
-                className="p-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/15"
+                className="p-1.5 rounded-md bg-[var(--nf-surface-2)] hover:bg-[var(--nf-line)] text-[var(--nf-ink)] border border-[var(--nf-line-strong)]"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -495,7 +495,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
             <button
               type="button"
               onClick={() => setIsImportModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[var(--nf-ink)] text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Upload Video / Audio</span>
@@ -507,7 +507,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 isPlaying
                   ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
-                  : 'bg-slate-800 hover:bg-slate-700 text-slate-100 border border-white/15'
+                  : 'bg-[var(--nf-surface-2)] hover:bg-[var(--nf-line)] text-[var(--nf-ink)] border border-[var(--nf-line-strong)]'
               }`}
             >
               {isPlaying ? (
@@ -527,7 +527,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                 setPlayheadBeat(0);
               }}
               title="Reset preview playhead"
-              className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs border border-white/15"
+              className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-[var(--nf-surface-2)] hover:bg-[var(--nf-line)] text-[var(--nf-ink-muted)] text-xs border border-[var(--nf-line-strong)]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
@@ -540,7 +540,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                 onNotesChange(STARTER_COMPOSITION);
                 scrollToMidi(60);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-white/15 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[var(--nf-surface-2)] hover:bg-[var(--nf-line)] text-[var(--nf-ink)] text-xs font-medium border border-[var(--nf-line-strong)] whitespace-nowrap shrink-0"
             >
               <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
               <span>Starter Idea</span>
@@ -553,7 +553,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                 setImportBanner(null);
                 onNotesChange([]);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800/80 hover:bg-red-950/70 hover:text-red-200 hover:border-red-800/80 text-slate-300 text-xs font-medium border border-white/15 whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[var(--nf-surface-2)] hover:bg-red-950/70 hover:text-red-200 hover:border-red-800/80 text-[var(--nf-ink-muted)] text-xs font-medium border border-[var(--nf-line-strong)] whitespace-nowrap shrink-0 transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Clear</span>
@@ -562,7 +562,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
             <button
               type="button"
               onClick={handleExportToPlayer}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500 via-sky-500 to-violet-500 hover:brightness-110 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+              className="nf-btn px-4 py-2 text-xs whitespace-nowrap shrink-0"
             >
               <span>Open in Player</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -571,11 +571,11 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
         </div>
 
         {/* Snap & Note Length Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--nf-line)] text-xs">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2">
-              <span className="text-slate-400">Snap</span>
-              <div className="flex items-center gap-1 p-0.5 bg-[#070A12] border border-white/10 rounded-lg">
+              <span className="text-[var(--nf-ink-muted)]">Snap</span>
+              <div className="flex items-center gap-1 p-0.5 bg-[var(--nf-bg)] border border-[var(--nf-line)] rounded-lg">
                 {SNAP_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
@@ -584,7 +584,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                     className={`px-2 py-1 rounded-md font-mono transition-colors ${
                       snapBeats === opt.value
                         ? 'bg-cyan-400 text-[#04121a] font-bold'
-                        : 'text-slate-400 hover:text-slate-200'
+                        : 'text-[var(--nf-ink-muted)] hover:text-[var(--nf-ink)]'
                     }`}
                   >
                     {opt.label}
@@ -594,8 +594,8 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-slate-400">Note Length</span>
-              <div className="flex items-center gap-1 p-0.5 bg-[#070A12] border border-white/10 rounded-lg">
+              <span className="text-[var(--nf-ink-muted)]">Note Length</span>
+              <div className="flex items-center gap-1 p-0.5 bg-[var(--nf-bg)] border border-[var(--nf-line)] rounded-lg">
                 {LENGTH_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
@@ -603,8 +603,8 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                     onClick={() => setDefaultLengthBeats(opt.value)}
                     className={`px-2 py-1 rounded-md font-mono transition-colors ${
                       defaultLengthBeats === opt.value
-                        ? 'bg-emerald-600 text-white font-semibold'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-emerald-600 text-[var(--nf-ink)] font-semibold'
+                        : 'text-[var(--nf-ink-muted)] hover:text-[var(--nf-ink)]'
                     }`}
                   >
                     {opt.label}
@@ -614,9 +614,9 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
             </div>
           </div>
 
-          <span className="text-slate-400">
+          <span className="text-[var(--nf-ink-muted)]">
             Click grid to add · Click note to remove · Drag right edge to resize ·{' '}
-            <span className="font-mono tabular-nums text-slate-200">{notes.length} notes</span>
+            <span className="font-mono tabular-nums text-[var(--nf-ink)]">{notes.length} notes</span>
           </span>
         </div>
 
@@ -629,7 +629,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
             <button
               type="button"
               onClick={handleExportToPlayer}
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-semibold whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-[var(--nf-ink)] font-semibold whitespace-nowrap shrink-0"
             >
               <span>Play in Visualizer</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -647,14 +647,14 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
       {/* Piano Roll Editor (Full 88-key range A0-C8) */}
       <div
         ref={scrollContainerRef}
-        className="flex-1 min-h-[340px] bg-[#080B13] border border-white/10 rounded-xl overflow-auto relative select-none"
+        className="flex-1 min-h-[340px] bg-[var(--nf-bg)] border border-[var(--nf-line)] rounded-xl overflow-auto relative select-none"
       >
         <div
           className="relative"
           style={{ width: `${72 + gridWidth}px`, height: `${28 + gridHeight}px` }}
         >
           {/* Top-Left Corner Spacer */}
-          <div className="sticky top-0 left-0 z-30 w-[72px] h-7 bg-white/[0.035] border-b border-r border-white/10 flex items-center justify-center text-[11px] font-mono text-slate-400">
+          <div className="sticky top-0 left-0 z-30 w-[72px] h-7 bg-[var(--nf-surface)] border-b border-r border-[var(--nf-line)] flex items-center justify-center text-[11px] font-mono text-[var(--nf-ink-muted)]">
             Pitch
           </div>
 
@@ -662,7 +662,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
           <div
             onClick={handleRulerSeek}
             title="Click ruler to move playhead"
-            className="sticky top-0 z-20 h-7 bg-white/[0.035] border-b border-white/10 cursor-pointer"
+            className="sticky top-0 z-20 h-7 bg-[var(--nf-surface)] border-b border-[var(--nf-line)] cursor-pointer"
             style={{ marginLeft: '72px', marginTop: '-28px', width: `${gridWidth}px` }}
           >
             {Array.from({ length: totalBeats }).map((_, beatIdx) => {
@@ -670,10 +670,10 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
               return (
                 <div
                   key={beatIdx}
-                  className={`absolute top-0 bottom-0 border-l text-[10px] font-mono tabular-nums pl-1.5 flex items-center ${
+                  className={`absolute top-0 bottom-0 border-l text-[11px] font-mono tabular-nums pl-1.5 flex items-center ${
                     isBar
-                      ? 'border-slate-600 text-slate-200 font-semibold'
-                      : 'border-white/10 text-slate-500'
+                      ? 'border-slate-600 text-[var(--nf-ink)] font-semibold'
+                      : 'border-[var(--nf-line)] text-[var(--nf-ink-muted)]'
                   }`}
                   style={{ left: `${beatIdx * BEAT_WIDTH}px`, width: `${BEAT_WIDTH}px` }}
                 >
@@ -685,14 +685,14 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
             {/* Playhead indicator */}
             <div
               ref={playheadRulerRef}
-              className="absolute top-0 bottom-0 w-0.5 bg-red-500 pointer-events-none"
+              className="absolute top-0 bottom-0 w-px bg-[var(--nf-accent)] pointer-events-none"
               style={{ left: `${playheadBeat * BEAT_WIDTH}px` }}
             />
           </div>
 
           {/* Left Sticky Piano Keys Column */}
           <div
-            className="sticky left-0 z-10 w-[72px] bg-[#0B1120] border-r border-white/10"
+            className="sticky left-0 z-10 w-[72px] bg-[var(--nf-surface-2)] border-r border-[var(--nf-line)]"
             style={{ height: `${gridHeight}px` }}
           >
             {midiRows.map((midi) => {
@@ -704,19 +704,19 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                   key={midi}
                   type="button"
                   onClick={() => void handleAuditionKey(midi)}
-                  className={`w-full flex items-center justify-between px-2 border-b text-[10px] font-mono transition-colors ${
+                  className={`w-full flex items-center justify-between px-2 border-b text-[11px] font-mono transition-colors ${
                     black
-                      ? 'bg-slate-900 hover:bg-slate-800 text-slate-400 border-white/10'
+                      ? 'bg-[var(--nf-bg-deep)] hover:bg-[var(--nf-surface-2)] text-[var(--nf-ink-muted)] border-[var(--nf-line)]'
                       : isMiddleC
                       ? 'bg-emerald-950/70 hover:bg-emerald-900/70 text-emerald-200 font-semibold border-emerald-800/60'
                       : isC
-                      ? 'bg-slate-800/70 hover:bg-slate-700 text-cyan-100 font-semibold border-white/15'
-                      : 'bg-slate-800/45 hover:bg-slate-700/70 text-slate-300 border-white/10'
+                      ? 'bg-[var(--nf-surface-2)]/70 hover:bg-[var(--nf-line)] text-[var(--nf-accent)] font-semibold border-[var(--nf-line-strong)]'
+                      : 'bg-[var(--nf-surface-2)] hover:bg-[var(--nf-line)] text-[var(--nf-ink-muted)] border-[var(--nf-line)]'
                   }`}
                   style={{ height: `${ROW_HEIGHT}px` }}
                 >
                   <span>{midiToNoteName(midi)}</span>
-                  {isMiddleC && <span className="text-[9px] text-emerald-400 font-sans">Mid</span>}
+                  {isMiddleC && <span className="text-[11px] text-emerald-400 font-sans">Mid</span>}
                 </button>
               );
             })}
@@ -745,8 +745,8 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                     isMiddleC
                       ? 'bg-emerald-950/20 border-emerald-800/40'
                       : black
-                      ? 'bg-[#060911] border-white/8'
-                      : 'bg-[#0A0F19] border-white/8'
+                      ? 'bg-[var(--nf-bg-deep)] border-[var(--nf-line)]'
+                      : 'bg-[var(--nf-surface)] border-[var(--nf-line)]'
                   }`}
                   style={{ top: `${rowIdx * ROW_HEIGHT}px`, height: `${ROW_HEIGHT}px` }}
                 />
@@ -778,7 +778,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                   key={note.id}
                   onClick={(e) => handleRemoveNote(e, note.id)}
                   title={`${midiToNoteName(note.midi)} · ${note.durationBeats} beat(s) — Click to delete`}
-                  className={`absolute rounded-sm border flex items-center justify-between pl-1.5 pr-0.5 text-[10px] font-mono font-semibold text-white cursor-pointer transition-colors ${
+                  className={`absolute rounded-sm border flex items-center justify-between pl-1.5 pr-0.5 text-[11px] font-mono font-semibold text-[var(--nf-ink)] cursor-pointer transition-colors ${
                     leftHand
                       ? 'bg-blue-500 hover:bg-blue-400 border-blue-300/70'
                       : 'bg-emerald-500 hover:bg-emerald-400 border-emerald-300/70'
@@ -807,7 +807,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
             {/* Live Playhead Vertical Line */}
             <div
               ref={playheadGridRef}
-              className="absolute top-0 bottom-0 w-0.5 bg-red-500 pointer-events-none z-10"
+              className="absolute top-0 bottom-0 w-px bg-[var(--nf-accent)] pointer-events-none z-10"
               style={{ left: `${playheadBeat * BEAT_WIDTH}px` }}
             />
           </div>

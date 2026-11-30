@@ -1,9 +1,52 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Outfit", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* ————————————————————————————————————————————————
+   Tokens: one hue family (navy), one accent, one type ladder.
+   Colour is used for meaning, never for decoration.
+   ———————————————————————————————————————————————— */
+:root {
+  --nf-bg: #080a11;
+  --nf-bg-deep: #060810;
+  --nf-surface: #0d1119;
+  --nf-surface-2: #111722;
+  --nf-line: #1d2532;
+  --nf-line-strong: #2b3545;
+
+  --nf-ink: #e9eef6;
+  --nf-ink-muted: #a2b0c2;
+  --nf-ink-faint: #6e7d91;
+
+  --nf-accent: #5fc8dc;
+  --nf-accent-hover: #78d3e4;
+  --nf-accent-ink: #04141a;
+  --nf-accent-soft: rgba(95, 200, 220, 0.12);
+
+  /* semantic only: hands */
+  --nf-left: #5b93d6;
+  --nf-right: #48b08c;
+
+  --nf-s1: 4px;
+  --nf-s2: 8px;
+  --nf-s3: 12px;
+  --nf-s4: 16px;
+  --nf-s5: 24px;
+  --nf-s6: 40px;
+  --nf-s7: 64px;
+  --nf-s8: 104px;
+
+  /* Fluid ladder — every size on the page is one of these. */
+  --step--1: clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem); /* 12→13 label */
+  --step-0: clamp(1rem, 0.97rem + 0.14vw, 1.0625rem); /* 16→17 body */
+  --step-1: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem); /* 20→24 subhead */
+  --step-2: clamp(1.6rem, 1.36rem + 1vw, 2.15rem); /* 26→34 title */
+  --step-3: clamp(2.1rem, 1.5rem + 2.6vw, 3.4rem); /* 34→54 head */
+  --step-4: clamp(2.9rem, 1.6rem + 5.2vw, 5.5rem); /* 46→88 display */
 }
 
 @layer base {
@@ -11,71 +54,239 @@
   body,
   #root {
     height: 100%;
+  }
+
+  body {
     font-family: var(--font-sans);
-    background-color: #090b10;
-    color: #f1f5f9;
+    background-color: var(--nf-bg);
+    color: var(--nf-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--nf-accent-soft);
+    color: var(--nf-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--nf-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 }
 
-/* ——— Game stage: playable keys, note rain, feedback ——— */
+/* ——— Type scale ——— */
+.nf-display {
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
 
+.nf-title {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  font-weight: 400;
+}
+
+.nf-subhead {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  font-weight: 400;
+}
+
+/* Instrument Serif ships a single weight: never let a utility fake-bold it. */
+.font-display {
+  font-weight: 400 !important;
+  letter-spacing: -0.015em;
+}
+
+.nf-lede {
+  font-size: var(--step-0);
+  line-height: 1.65;
+  color: var(--nf-ink-muted);
+  max-width: 58ch;
+}
+
+/* The metadata scale: 11-13px, tracked, tabular, >=4.5:1. */
+.nf-label {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nf-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.nf-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ——— Surfaces: opaque, hairline, no blur, no resting shadows ——— */
+.nf-card {
+  background: var(--nf-surface);
+  border: 1px solid var(--nf-line);
+  border-radius: 14px;
+}
+
+.nf-card-flat {
+  background: var(--nf-bg-deep);
+  border: 1px solid var(--nf-line);
+  border-radius: 12px;
+}
+
+.nf-divide {
+  border-top: 1px solid var(--nf-line);
+}
+
+/* The one shadow token — elements that genuinely float. */
+.nf-floating {
+  box-shadow: 0 24px 64px -28px rgba(4, 6, 12, 0.9);
+}
+
+/* ——— Controls ——— */
+.nf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.15rem;
+  border-radius: 10px;
+  background: var(--nf-accent);
+  color: var(--nf-accent-ink);
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: background-color 150ms ease;
+}
+
+.nf-btn:hover {
+  background: var(--nf-accent-hover);
+}
+
+.nf-btn:disabled {
+  background: var(--nf-surface-2);
+  color: var(--nf-ink-faint);
+}
+
+.nf-btn-lg {
+  padding: 0.85rem 1.6rem;
+  font-size: var(--step-0);
+}
+
+.nf-btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.15rem;
+  border-radius: 10px;
+  border: 1px solid var(--nf-line-strong);
+  color: var(--nf-ink);
+  font-size: var(--step--1);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.nf-btn-quiet:hover {
+  background: var(--nf-surface);
+  border-color: var(--nf-ink-faint);
+}
+
+.nf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--nf-line);
+  background: var(--nf-bg-deep);
+  color: var(--nf-ink-muted);
+  font-size: var(--step--1);
+  font-weight: 500;
+  text-align: left;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.nf-chip:hover {
+  border-color: var(--nf-line-strong);
+  color: var(--nf-ink);
+}
+
+.nf-chip[aria-pressed="true"] {
+  border-color: var(--nf-accent);
+  background: var(--nf-accent-soft);
+  color: var(--nf-ink);
+}
+
+/* ——— The playable stage ——— */
 .nf-key-white {
-  background: linear-gradient(180deg, #f8fafc 0%, #e6ebf3 52%, #c7d2df 100%);
-  box-shadow:
-    inset 0 -10px 14px -10px rgba(15, 23, 42, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 10px 18px -12px rgba(0, 0, 0, 0.9);
+  background: linear-gradient(180deg, #f4f6f9 0%, #e1e7ef 58%, #c8d1de 100%);
+  box-shadow: inset 0 -10px 14px -12px rgba(6, 8, 16, 0.55);
 }
 
 .nf-key-white-on {
-  background: linear-gradient(180deg, #cffafe 0%, #38bdf8 46%, #0284c7 100%);
-  box-shadow:
-    inset 0 -16px 22px -12px rgba(2, 132, 199, 0.75),
-    0 0 26px rgba(56, 189, 248, 0.6);
-  transform: translateY(2px);
+  background: linear-gradient(180deg, #d3f0f6 0%, #6fd0e2 52%, #3fa6bb 100%);
 }
 
 .nf-key-black {
-  background: linear-gradient(180deg, #1e293b 0%, #0b1120 58%, #020617 100%);
-  box-shadow:
-    0 10px 16px -8px rgba(0, 0, 0, 0.95),
-    inset 0 -2px 0 rgba(148, 163, 184, 0.35);
+  background: linear-gradient(180deg, #172032 0%, #0b1019 58%, #05070c 100%);
+  box-shadow: inset 0 -2px 0 rgba(146, 166, 190, 0.28);
 }
 
 .nf-key-black-on {
-  background: linear-gradient(180deg, #7dd3fc 0%, #2563eb 55%, #1e3a8a 100%);
-  box-shadow:
-    0 0 28px rgba(56, 189, 248, 0.65),
-    inset 0 -2px 0 rgba(255, 255, 255, 0.35);
-  transform: translateY(2px);
+  background: linear-gradient(180deg, #9fe2ee 0%, #3596ab 58%, #1c6272 100%);
 }
 
 .nf-burst {
   bottom: 0;
   transform: translate(-50%, 0);
   animation: nf-rise 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  text-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
 }
 
 @keyframes nf-rise {
   0% {
     opacity: 0;
-    transform: translate(-50%, 6px) scale(0.85);
+    transform: translate(-50%, 6px);
   }
   18% {
     opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -78px) scale(1.12);
+    transform: translate(-50%, -64px);
   }
 }
 
 .nf-rain-note {
   position: absolute;
   top: -160px;
-  border-radius: 4px;
-  filter: blur(0.3px);
+  border-radius: 3px;
   animation-name: nf-fall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
@@ -91,48 +302,31 @@
   }
 }
 
-.nf-aurora {
+/* One quiet wash, no blobs: the page's own hue, darker at the floor. */
+.nf-stage {
   background:
-    radial-gradient(48rem 26rem at 18% 8%, rgba(56, 189, 248, 0.22), transparent 60%),
-    radial-gradient(40rem 24rem at 82% 12%, rgba(167, 139, 250, 0.2), transparent 62%),
-    radial-gradient(36rem 22rem at 50% 96%, rgba(16, 185, 129, 0.16), transparent 65%);
-  animation: nf-aurora 22s ease-in-out infinite;
-}
-
-@keyframes nf-aurora {
-  0%,
-  100% {
-    transform: translate3d(-1.5%, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(1.5%, -1.5%, 0) scale(1.06);
-  }
-}
-
-.nf-wordmark {
-  background: linear-gradient(96deg, #e0f2fe 0%, #7dd3fc 28%, #a78bfa 62%, #fbcfe8 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 28px rgba(125, 211, 252, 0.35));
+    linear-gradient(180deg, rgba(17, 23, 34, 0.9) 0%, rgba(8, 10, 17, 0.4) 45%, var(--nf-bg) 100%),
+    var(--nf-bg-deep);
 }
 
 .nf-grid-floor {
   background-image:
-    linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
-  background-size: 46px 46px;
-  mask-image: linear-gradient(to top, black, transparent 78%);
+    linear-gradient(rgba(162, 176, 194, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(162, 176, 194, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to top, black, transparent 72%);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .nf-rain-note,
-  .nf-aurora,
   .nf-burst {
     animation: none !important;
   }
   .nf-rain-note {
-    opacity: 0.12 !important;
+    opacity: 0.08 !important;
+  }
+  * {
+    scroll-behavior: auto !important;
   }
 }
 
@@ -145,22 +339,20 @@ input[type="range"].notefall-slider {
 }
 
 input[type="range"].notefall-slider::-webkit-slider-runnable-track {
-  height: 6px;
+  height: 4px;
   border-radius: 9999px;
-  background: #1e2433;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--nf-line-strong);
 }
 
 input[type="range"].notefall-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
-  margin-top: -6px;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
   border-radius: 9999px;
-  background: #f8fafc;
-  border: 2px solid #3b82f6;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  background: var(--nf-ink);
+  border: 2px solid var(--nf-accent);
   transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -169,17 +361,15 @@ input[type="range"].notefall-slider:hover::-webkit-slider-thumb {
 }
 
 input[type="range"].notefall-slider::-moz-range-track {
-  height: 6px;
+  height: 4px;
   border-radius: 9999px;
-  background: #1e2433;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--nf-line-strong);
 }
 
 input[type="range"].notefall-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: 9999px;
-  background: #f8fafc;
-  border: 2px solid #3b82f6;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  background: var(--nf-ink);
+  border: 2px solid var(--nf-accent);
 }

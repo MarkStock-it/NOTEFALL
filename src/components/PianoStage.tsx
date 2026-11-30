@@ -6,7 +6,11 @@ import { isBlackKey, midiToNoteName } from '../utils/music';
 // on middle C. Big keys are tappable on phones and read as a toy/game surface,
 // rather than the dense 88-key strip used on the practice stage.
 const START_MIDI = 48; // C3
-const END_MIDI = 84; // C6
+const END_MIDI = 84; // C6 — three octaves on tablet and up
+// Phones get one octave of deliberately oversized keys, so white *and* black
+// keys both clear the 24px tap-target floor instead of becoming hairlines.
+const COMPACT_START_MIDI = 60; // C4
+const COMPACT_END_MIDI = 71; // B4
 
 // Realistic black-key placement within the white key to its left.
 const BLACK_OFFSETS: Record<number, number> = {
@@ -50,13 +54,13 @@ interface KeyFace {
 
 type Burst = { id: number; midi: number; xPct: number };
 
-function buildLayout(): {
+function buildLayout(startMidi: number, endMidi: number): {
   whiteKeys: KeyFace[];
   blackKeys: KeyFace[];
   xByMidi: Map<number, number>;
 } {
   const whiteMidis: number[] = [];
-  for (let midi = START_MIDI; midi <= END_MIDI; midi++) {
+  for (let midi = startMidi; midi <= endMidi; midi++) {
     if (!isBlackKey(midi)) whiteMidis.push(midi);
   }
 
@@ -76,7 +80,7 @@ function buildLayout(): {
   });
 
   const blackKeys: KeyFace[] = [];
-  for (let midi = START_MIDI; midi <= END_MIDI; midi++) {
+  for (let midi = startMidi; midi <= endMidi; midi++) {
     if (!isBlackKey(midi)) continue;
     const leftIndex = indexByMidi.get(midi - 1);
     if (leftIndex === undefined) continue;
@@ -101,8 +105,30 @@ export interface PianoStageProps {
   onNotePlayed?: (midi: number) => void;
 }
 
+function useCompactStage(): boolean {
+  const [compact, setCompact] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+  );
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 767px)');
+    const onChange = (event: MediaQueryListEvent) => setCompact(event.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+
+  return compact;
+}
+
 export function PianoStage({ onNotePlayed }: PianoStageProps) {
-  const { whiteKeys, blackKeys, xByMidi } = useMemo(() => buildLayout(), []);
+  const compact = useCompactStage();
+  const { whiteKeys, blackKeys, xByMidi } = useMemo(
+    () =>
+      compact
+        ? buildLayout(COMPACT_START_MIDI, COMPACT_END_MIDI)
+        : buildLayout(START_MIDI, END_MIDI),
+    [compact]
+  );
 
   const pressedRef = useRef<Set<number>>(new Set());
   const pointersRef = useRef<Map<number, number>>(new Map());
@@ -120,11 +146,11 @@ export function PianoStage({ onNotePlayed }: PianoStageProps) {
       pianoSynth.noteOn(midi, velocity);
       onNotePlayed?.(midi);
 
-      const id = ++burstIdRef.current;
-      setBursts((prev) => [
-        ...prev.slice(-7),
-        { id, midi, xPct: xByMidi.get(midi) ?? 50 },
-      ]);
+      const xPct = xByMidi.get(midi);
+      if (xPct !== undefined) {
+        const id = ++burstIdRef.current;
+        setBursts((prev) => [...prev.slice(-7), { id, midi, xPct }]);
+      }
     },
     [onNotePlayed, xByMidi]
   );
@@ -240,7 +266,7 @@ export function PianoStage({ onNotePlayed }: PianoStageProps) {
       style={{ left: `${key.leftPct}%`, width: `${key.widthPct}%` }}
     >
       {key.label && (
-        <span className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 font-mono text-[9px] font-semibold tracking-[0.18em] text-slate-500/80">
+        <span className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 font-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--nf-ink-muted)]/80">
           {key.label}
         </span>
       )}
@@ -257,7 +283,7 @@ export function PianoStage({ onNotePlayed }: PianoStageProps) {
             onAnimationEnd={() =>
               setBursts((prev) => prev.filter((item) => item.id !== burst.id))
             }
-            className="nf-burst absolute font-mono text-xs font-semibold text-cyan-200"
+            className="nf-burst nf-num absolute font-mono text-xs font-semibold text-[var(--nf-accent)]"
             style={{ left: `${burst.xPct}%` }}
           >
             {midiToNoteName(burst.midi)}
@@ -265,9 +291,8 @@ export function PianoStage({ onNotePlayed }: PianoStageProps) {
         ))}
       </div>
 
-      {/* Hit-line glow above the keys */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-px bg-gradient-to-r from-transparent via-cyan-300/80 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-16 bg-gradient-to-b from-cyan-400/10 to-transparent" />
+      {/* Hairline where the notes meet the keys */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-px bg-[var(--nf-line-strong)]" />
 
       <div
         className="relative h-[150px] touch-none select-none sm:h-[186px]"
@@ -279,7 +304,7 @@ export function PianoStage({ onNotePlayed }: PianoStageProps) {
       </div>
 
       {/* Keyboard body / floor */}
-      <div className="h-2.5 w-full bg-gradient-to-b from-[#0b1220] to-[#05070d] shadow-[0_18px_40px_-12px_rgba(56,189,248,0.35)]" />
+      <div className="h-2 w-full bg-[var(--nf-bg-deep)]" />
     </div>
   );
 }
@@ -292,10 +317,8 @@ export function NoteRain() {
       return x - Math.floor(x);
     };
     const palette = [
-      'linear-gradient(180deg, rgba(56,189,248,.85), rgba(56,189,248,.1))',
-      'linear-gradient(180deg, rgba(52,211,153,.8), rgba(52,211,153,.08))',
-      'linear-gradient(180deg, rgba(167,139,250,.8), rgba(167,139,250,.08))',
-      'linear-gradient(180deg, rgba(251,191,36,.75), rgba(251,191,36,.06))',
+      'linear-gradient(180deg, rgba(162,176,194,.5), rgba(162,176,194,.04))',
+      'linear-gradient(180deg, rgba(95,200,220,.42), rgba(95,200,220,.03))',
     ];
     return Array.from({ length: 24 }, (_, i) => ({
       id: i,
@@ -319,7 +342,7 @@ export function NoteRain() {
             left: `${note.left}%`,
             width: note.width,
             height: note.height,
-            opacity: note.opacity,
+            opacity: note.opacity * 0.6,
             background: note.background,
             animationDuration: `${note.duration}s`,
             animationDelay: `${note.delay}s`,

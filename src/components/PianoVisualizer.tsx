@@ -571,7 +571,7 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
   return (
     <div
       ref={containerRef}
-      className="relative flex-1 w-full h-full min-h-[340px] bg-black overflow-hidden rounded-xl border border-white/10 shadow-2xl"
+      className="relative flex-1 w-full h-full min-h-[340px] bg-black overflow-hidden rounded-xl border border-[var(--nf-line)] shadow-2xl"
     >
       <canvas
         ref={canvasRef}

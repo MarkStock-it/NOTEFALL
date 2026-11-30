@@ -223,7 +223,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ song, initialSpeed }) =>
             type="button"
             onClick={() => setErrorMsg(null)}
             aria-label="Dismiss error"
-            className="text-red-300 hover:text-white p-1"
+            className="text-red-300 hover:text-[var(--nf-ink)] p-1"
           >
             <X className="w-4 h-4" />
           </button>
@@ -231,7 +231,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ song, initialSpeed }) =>
       )}
 
       {/* Primary Interactive Visualizer Stage */}
-      <div className="relative flex-1 min-h-[340px] flex overflow-hidden rounded-2xl border border-white/10 bg-[#05070D] shadow-[0_40px_90px_-60px_rgba(56,189,248,0.85)]">
+      <div className="relative flex-1 min-h-[340px] flex overflow-hidden rounded-2xl border border-[var(--nf-line)] bg-[var(--nf-bg-deep)] shadow-[0_40px_90px_-60px_rgba(56,189,248,0.85)]">
         <PianoVisualizer
           notes={song.notes}
           duration={song.duration}
