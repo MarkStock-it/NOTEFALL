@@ -3,8 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Lightbulb } from 'lucide-react';
+import { pianoSynth } from './audio/pianoSynth';
+import { NavMelodyCursor } from './audio/navMelody';
 import { SAMPLE_SONG } from './data/sampleSong';
 import {
   CachedPlaylist,
@@ -27,6 +29,14 @@ import { ComposerNote, SongCreator } from './components/SongCreator';
 import { formatTime } from './utils/music';
 
 type RoutePath = '/' | '/playlist' | '/player' | '/create' | '/logs';
+
+const NAV_NOTES: Array<{ path: RoutePath; label: string }> = [
+  { path: '/', label: 'Home' },
+  { path: '/playlist', label: 'Playlist' },
+  { path: '/player', label: 'Player' },
+  { path: '/create', label: 'Create' },
+  { path: '/logs', label: 'Logs' },
+];
 
 const PLAYLIST_STORAGE_KEY = 'notefall_last_playlist_v1';
 
@@ -87,6 +97,60 @@ export default function App() {
   const [creatorBpm, setCreatorBpm] = useState(110);
   const [creatorTotalBeats, setCreatorTotalBeats] = useState(16);
   const [creatorNotes, setCreatorNotes] = useState<ComposerNote[]>([]);
+
+  // The nav is a keyboard: each press plays the next note of the tune.
+  const navCursorRef = useRef<NavMelodyCursor | null>(null);
+  const navHeldRef = useRef<number | null>(null);
+  const navReleaseRef = useRef<number | null>(null);
+  const navPressRef = useRef<number | null>(null);
+  const [pressedKey, setPressedKey] = useState<RoutePath | null>(null);
+
+  const playNavKey = useCallback((path: RoutePath) => {
+    if (!navCursorRef.current) navCursorRef.current = new NavMelodyCursor();
+    const midi = navCursorRef.current.next();
+
+    setPressedKey(path);
+    if (navPressRef.current !== null) window.clearTimeout(navPressRef.current);
+    navPressRef.current = window.setTimeout(() => {
+      setPressedKey(null);
+      navPressRef.current = null;
+    }, 170);
+
+    if (midi === null) return;
+
+    void (async () => {
+      try {
+        await pianoSynth.ensureStarted();
+      } catch {
+        return;
+      }
+      if (navHeldRef.current !== null) {
+        pianoSynth.noteOff(navHeldRef.current);
+        navHeldRef.current = null;
+      }
+      if (navReleaseRef.current !== null) {
+        window.clearTimeout(navReleaseRef.current);
+        navReleaseRef.current = null;
+      }
+      pianoSynth.noteOn(midi, 0.85);
+      navHeldRef.current = midi;
+      navReleaseRef.current = window.setTimeout(() => {
+        if (navHeldRef.current !== null) {
+          pianoSynth.noteOff(navHeldRef.current);
+          navHeldRef.current = null;
+        }
+        navReleaseRef.current = null;
+      }, 900);
+    })();
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (navPressRef.current !== null) window.clearTimeout(navPressRef.current);
+      if (navReleaseRef.current !== null) window.clearTimeout(navReleaseRef.current);
+      if (navHeldRef.current !== null) pianoSynth.noteOff(navHeldRef.current);
+    };
+  }, []);
 
   const navigate = useCallback((nextPath: RoutePath) => {
     const fullPath = `${BASE_PATH}${nextPath === '/' ? '/' : nextPath}`;
@@ -213,38 +277,39 @@ export default function App() {
             NoteFall
           </button>
 
-          {/* Zone 2: Concise single-line navigation links */}
+          {/* Zone 2: The nav is five keys of a keyboard; each press plays the next note */}
           <nav
             aria-label="Primary navigation"
-            className="nf-nav flex items-center gap-5 overflow-x-auto sm:gap-7"
+            className="nf-nav nf-keybed overflow-x-auto"
           >
-            {(
-              [
-                { path: '/', label: 'Home' },
-                { path: '/playlist', label: 'Playlist' },
-                { path: '/player', label: 'Player' },
-                { path: '/create', label: 'Create' },
-                { path: '/logs', label: 'Logs' },
-              ] as Array<{ path: RoutePath; label: string }>
-            ).map((item) => {
+            {NAV_NOTES.map((item) => {
               const active = route === item.path;
               return (
                 <button
                   key={item.path}
                   type="button"
-                  onClick={() => navigate(item.path)}
-                  className={`h-14 inline-flex shrink-0 items-center whitespace-nowrap border-b-2 text-xs font-medium transition-colors sm:text-[0.8125rem] ${
-                    item.path === '/logs' ? 'nf-nav-logs' : ''
-                  } ${
-                    active
-                      ? 'border-[var(--nf-accent)] text-[var(--nf-ink)]'
-                      : 'border-transparent text-[var(--nf-ink-muted)] hover:text-[var(--nf-ink)]'
-                  }`}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => {
+                    playNavKey(item.path);
+                    navigate(item.path);
+                  }}
+                  className={`nf-keybed-key ${item.path === '/logs' ? 'nf-nav-logs' : ''} ${
+                    active ? 'is-active' : ''
+                  } ${pressedKey === item.path ? 'is-playing' : ''}`}
                 >
-                  {item.label}
+                  <span className="nf-keybed-label">{item.label}</span>
                 </button>
               );
             })}
+            {/* Black keys sit above the white ones between C–D, D–E and F–G */}
+            {[20, 40, 80].map((pct) => (
+              <span
+                key={pct}
+                aria-hidden="true"
+                className="nf-keybed-black"
+                style={{ left: `${pct}%` }}
+              />
+            ))}
           </nav>
 
           {/* Zone 3: Single Primary Action */}

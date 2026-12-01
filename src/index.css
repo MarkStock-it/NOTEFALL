@@ -134,11 +134,124 @@
 .nf-nav::-webkit-scrollbar {
   display: none;
 }
-.nf-nav-logs {
+/* ——— Nav as a keyboard: five white keys, one per destination ——— */
+.nf-keybed {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 2px;
+  height: 46px;
+  padding: 3px;
+  border: 1px solid var(--nf-line-strong);
+  border-radius: 7px;
+  background: #05070d;
+  box-shadow:
+    inset 0 2px 0 rgba(95, 200, 220, 0.26),
+    0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.nf-keybed-key {
+  position: relative;
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 58px;
+  padding: 0 11px 7px;
+  border: 0;
+  border-bottom: 3px solid #aeb9c8;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(180deg, #f4f7fc 0%, #e4e9f1 52%, #ccd5e1 100%);
+  color: #2b3546;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    transform 90ms cubic-bezier(0.16, 1, 0.3, 1),
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+/* Top bevel, so each key catches the light like ivory */
+.nf-keybed-key::before {
+  content: '';
+  position: absolute;
+  inset: 1px 2px auto;
+  height: 1px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.nf-keybed-key:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #eef2f8 52%, #d7dfe9 100%);
+}
+
+.nf-keybed-key.is-playing,
+.nf-keybed-key:active {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+}
+
+.nf-keybed-key.is-active {
+  background: linear-gradient(180deg, #eafdff 0%, #bdeef6 52%, #8edcea 100%);
+  border-bottom-color: var(--nf-accent);
+  color: #032029;
+  box-shadow: inset 0 -3px 10px -4px rgba(3, 50, 60, 0.5);
+}
+
+.nf-keybed-label {
+  position: relative;
+  pointer-events: none;
+}
+
+/* Decorative sharps: they never take a click, they just make it a keyboard */
+.nf-keybed-black {
+  position: absolute;
+  top: 3px;
+  z-index: 2;
+  width: 24px;
+  max-width: 21%;
+  height: 32%;
+  transform: translateX(-50%);
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(180deg, #1c2533 0%, #0a0f18 64%, #04070d 100%);
+  box-shadow:
+    0 3px 5px -2px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .nf-keybed-black {
+    display: block;
+  }
+}
+
+/* Phones: same instrument, smaller keys, and it scrolls instead of overflowing */
+@media (max-width: 639px) {
+  .nf-keybed {
+    height: 38px;
+  }
+  .nf-keybed-key {
+    min-width: 46px;
+    padding: 0 8px 6px;
+    letter-spacing: 0.04em;
+  }
+}
+
+.nf-keybed .nf-nav-logs {
   display: none;
 }
 @media (min-width: 640px) {
-  .nf-nav-logs {
+  .nf-keybed .nf-nav-logs {
     display: inline-flex;
   }
 }
@@ -659,6 +772,7 @@
   .nf-dial-needle,
   .nf-sleeve,
   .nf-rack-slot,
+  .nf-keybed-key,
   .nf-stamp {
     transition: none !important;
   }
