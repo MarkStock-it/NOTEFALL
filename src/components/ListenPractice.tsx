@@ -2,13 +2,21 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Mic, MicOff, RotateCcw, X } from 'lucide-react';
 import { SongData } from '../types/note';
 import { midiToNoteName } from '../utils/music';
-import { IDLE_MIC_FRAME, MicPitchDetector, MicFrame } from '../audio/micPitch';
+import {
+  HeardNote,
+  IDLE_MIC_FRAME,
+  MicPitchDetector,
+  MicFrame,
+  NO_HEARD_NOTE,
+} from '../audio/micPitch';
 import { buildScoreSteps, PracticeScorer, Verdict } from '../audio/practiceScore';
 import { PlaybackClockState } from './PianoVisualizer';
 
 interface ListenPracticeProps {
   song: SongData;
   clockRef: React.MutableRefObject<PlaybackClockState>;
+  /** Shared with the stage so the on-screen key sinks while you play. */
+  heardRef?: React.MutableRefObject<HeardNote>;
 }
 
 type Status = 'off' | 'starting' | 'live';
@@ -75,7 +83,7 @@ const Metric: React.FC<{ label: string; value: string; accent?: boolean }> = ({
   </div>
 );
 
-export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef }) => {
+export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, heardRef }) => {
   const steps = useMemo(() => buildScoreSteps(song.notes), [song.notes]);
   const scorer = useMemo(() => new PracticeScorer(steps), [steps]);
 
@@ -103,8 +111,9 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef }
     return () => {
       detectorRef.current?.stop();
       detectorRef.current = null;
+      if (heardRef) heardRef.current = NO_HEARD_NOTE;
     };
-  }, []);
+  }, [heardRef]);
 
   const handleToggle = useCallback(async () => {
     if (status === 'live' || status === 'starting') {
@@ -112,6 +121,7 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef }
       detectorRef.current = null;
       setStatus('off');
       setFrame(IDLE_MIC_FRAME);
+      if (heardRef) heardRef.current = NO_HEARD_NOTE;
       return;
     }
 
@@ -121,14 +131,16 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef }
     try {
       await detector.start();
       detectorRef.current = detector;
+      if (heardRef) heardRef.current = NO_HEARD_NOTE;
       setStatus('live');
     } catch (err) {
       detector.stop();
       detectorRef.current = null;
       setStatus('off');
+      if (heardRef) heardRef.current = NO_HEARD_NOTE;
       setError(micErrorMessage(err));
     }
-  }, [status]);
+  }, [status, heardRef]);
 
   const handleReset = useCallback(() => {
     scorer.alignTo(clockRef.current.currentTime);
@@ -162,6 +174,11 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef }
 
       const micFrame = detector.poll();
 
+      // Publish the heard note so the stage keyboard presses in time with you.
+      if (heardRef) {
+        heardRef.current = { midi: micFrame.midi, cents: micFrame.cents, at: performance.now() };
+      }
+
       if (clock.isPlaying) {
         if (micFrame.onset !== null) scorer.addDetection(micFrame.onset, now);
         scorer.tick(now);
@@ -186,7 +203,7 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef }
 
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [status, scorer, clockRef, song.duration]);
+  }, [status, scorer, clockRef, song.duration, heardRef]);
 
   const listening = status === 'live';
   const cents = Math.max(-50, Math.min(50, frame.cents));

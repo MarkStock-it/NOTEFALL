@@ -3,6 +3,7 @@ import * as Tone from 'tone';
 import { AlertCircle, X } from 'lucide-react';
 import { SongData } from '../types/note';
 import { pianoSynth } from '../audio/pianoSynth';
+import { HeardNote, NO_HEARD_NOTE } from '../audio/micPitch';
 import { PianoVisualizer, PlaybackClockState } from './PianoVisualizer';
 import { PlayerControls } from './PlayerControls';
 import { ListenPractice } from './ListenPractice';
@@ -27,6 +28,9 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ song, initialSpeed }) =>
     loopB: null,
     seekGeneration: 0,
   });
+
+  // Shared between the mic and the stage: what your piano is sounding right now.
+  const heardRef = useRef<HeardNote>(NO_HEARD_NOTE);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -240,11 +244,12 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ song, initialSpeed }) =>
           onTimeUpdate={setCurrentTime}
           onPlaybackEnd={handlePlaybackEnd}
           onAudioError={setErrorMsg}
+          heardRef={heardRef}
         />
       </div>
 
       {/* Microphone scoring: listens to the room and grades what you play */}
-      <ListenPractice song={song} clockRef={clockRef} />
+      <ListenPractice song={song} clockRef={clockRef} heardRef={heardRef} />
 
       {/* Playback & Practice Deck */}
       <PlayerControls

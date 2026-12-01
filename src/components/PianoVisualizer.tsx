@@ -7,6 +7,7 @@ import {
   midiToPitchClass,
 } from '../utils/music';
 import { pianoSynth } from '../audio/pianoSynth';
+import { HeardNote } from '../audio/micPitch';
 
 export interface PlaybackClockState {
   currentTime: number;
@@ -25,6 +26,8 @@ interface PianoVisualizerProps {
   onTimeUpdate: (time: number) => void;
   onPlaybackEnd: () => void;
   onAudioError: (message: string) => void;
+  /** Latest note the microphone hears, so that key sinks as you play it. */
+  heardRef?: React.MutableRefObject<HeardNote>;
 }
 
 const BASE_LOOKAHEAD_SECONDS = 2.6; // Scales with playback speed (2-3 seconds at 1.0x)
@@ -34,6 +37,9 @@ const BLUE_DARK = '#1D4ED8';
 const GREEN_FILL = '#22C55E';
 const GREEN_HIGHLIGHT = '#4ADE80';
 const GREEN_DARK = '#15803D';
+const ACCENT_FILL = '#5FC8DC';
+const ACCENT_HIGHLIGHT = '#A9EDF7';
+const ACCENT_DARK = '#2F95A8';
 
 function drawRoundedBar(
   ctx: CanvasRenderingContext2D,
@@ -64,6 +70,7 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
   onTimeUpdate,
   onPlaybackEnd,
   onAudioError,
+  heardRef,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -232,11 +239,11 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
       wasPlayingRef.current = clock.isPlaying;
 
       // Render Canvas
-      renderFrame(clock);
+      renderFrame(clock, nowMs);
       rafId = requestAnimationFrame(tick);
     };
 
-    const renderFrame = (clock: PlaybackClockState) => {
+    const renderFrame = (clock: PlaybackClockState, nowMs: number) => {
       const canvas = canvasRef.current;
       const layout = layoutRef.current;
       const { width, height } = sizeRef.current;
@@ -250,6 +257,11 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
       const hitLineY = fallHeight;
       const currentTime = clock.currentTime;
       const hoveredMidi = hoveredMidiRef.current;
+
+      // A reading older than this means the mic went quiet or stopped.
+      const heard = heardRef?.current;
+      const heardMidi =
+        heard && heard.midi !== null && nowMs - heard.at <= 400 ? heard.midi : null;
 
       // Look-ahead window (~2.6s at 1x) scales proportionally with playback speed
       const lookAheadSeconds = Math.max(0.35, BASE_LOOKAHEAD_SECONDS * clock.speed);
@@ -287,7 +299,7 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
       }
 
       // Track active MIDI keys for keyboard illumination
-      const activeKeyColors = new Map<number, 'blue' | 'green'>();
+      const activeKeyColors = new Map<number, 'blue' | 'green' | 'mic'>();
       if (manualPressedMidiRef.current !== null) {
         activeKeyColors.set(
           manualPressedMidiRef.current,
@@ -330,6 +342,9 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
           visibleWhiteBars.push(item);
         }
       }
+
+      // What you play on the physical piano wins over the score's own colour.
+      if (heardMidi !== null) activeKeyColors.set(heardMidi, 'mic');
 
       // 3. Draw falling note bars (clip strictly to falling area above keyboard)
       ctx.save();
@@ -393,8 +408,17 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
       for (const key of layout.whiteKeys) {
         const activeColor = activeKeyColors.get(key.midi);
         const isHovered = hoveredMidi === key.midi;
+        const micPressed = activeColor === 'mic';
+        // A pressed key sinks a few pixels, leaving a shadow gap under the hit line.
+        const pressDepth = micPressed ? Math.max(4, Math.min(9, key.height * 0.08)) : 0;
 
-        if (activeColor === 'blue') {
+        if (micPressed) {
+          const grad = ctx.createLinearGradient(0, hitLineY, 0, height);
+          grad.addColorStop(0, ACCENT_HIGHLIGHT);
+          grad.addColorStop(0.55, ACCENT_FILL);
+          grad.addColorStop(1, ACCENT_DARK);
+          ctx.fillStyle = grad;
+        } else if (activeColor === 'blue') {
           const grad = ctx.createLinearGradient(0, hitLineY, 0, height);
           grad.addColorStop(0, '#60A5FA');
           grad.addColorStop(0.55, '#3B82F6');
@@ -415,7 +439,13 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
           ctx.fillStyle = grad;
         }
 
-        ctx.fillRect(key.x, hitLineY, key.width, key.height);
+        ctx.fillRect(key.x, hitLineY + pressDepth, key.width, key.height - pressDepth);
+
+        // Shadow gap left by the sunk key, drawn after the body keeps the accent fill.
+        if (pressDepth > 0) {
+          ctx.fillStyle = 'rgba(3, 6, 12, 0.78)';
+          ctx.fillRect(key.x, hitLineY, key.width, pressDepth);
+        }
 
         ctx.strokeStyle = '#64748B';
         ctx.lineWidth = 1;
@@ -424,11 +454,22 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
         ctx.lineTo(key.x + key.width, height);
         ctx.stroke();
 
+        if (pressDepth > 0) {
+          ctx.fillStyle = 'rgba(206, 250, 255, 0.9)';
+          ctx.fillRect(key.x, hitLineY + pressDepth, key.width, 1.5);
+        }
+
         const labelFontSize = Math.max(8, Math.min(11, Math.floor(layout.whiteKeyWidth * 0.45)));
         ctx.font = `${key.isC ? '700' : '600'} ${labelFontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillStyle = activeColor ? '#FFFFFF' : key.isC ? '#0F172A' : '#475569';
+        ctx.fillStyle = micPressed
+          ? '#04141A'
+          : activeColor
+            ? '#FFFFFF'
+            : key.isC
+              ? '#0F172A'
+              : '#475569';
         const labelText = key.isC ? `C${key.octave}` : key.pitchClass;
         ctx.fillText(labelText, key.x + key.width / 2, height - 6);
       }
@@ -436,11 +477,18 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
       for (const key of layout.blackKeys) {
         const activeColor = activeKeyColors.get(key.midi);
         const isHovered = hoveredMidi === key.midi;
+        const micPressed = activeColor === 'mic';
+        const keyTop = hitLineY + (micPressed ? 3 : 0);
 
         ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
         ctx.fillRect(key.x + 1, hitLineY + 2, key.width + 1, key.height + 2);
 
-        if (activeColor === 'blue') {
+        if (micPressed) {
+          const grad = ctx.createLinearGradient(0, keyTop, 0, keyTop + key.height);
+          grad.addColorStop(0, ACCENT_FILL);
+          grad.addColorStop(1, ACCENT_DARK);
+          ctx.fillStyle = grad;
+        } else if (activeColor === 'blue') {
           const grad = ctx.createLinearGradient(0, hitLineY, 0, hitLineY + key.height);
           grad.addColorStop(0, '#3B82F6');
           grad.addColorStop(1, '#1D4ED8');
@@ -460,19 +508,24 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
 
         const r = Math.min(3, key.width * 0.25);
         ctx.beginPath();
-        ctx.moveTo(key.x, hitLineY);
-        ctx.lineTo(key.x + key.width, hitLineY);
-        ctx.lineTo(key.x + key.width, hitLineY + key.height - r);
+        ctx.moveTo(key.x, keyTop);
+        ctx.lineTo(key.x + key.width, keyTop);
+        ctx.lineTo(key.x + key.width, keyTop + key.height - r);
         ctx.quadraticCurveTo(
           key.x + key.width,
-          hitLineY + key.height,
+          keyTop + key.height,
           key.x + key.width - r,
-          hitLineY + key.height
+          keyTop + key.height
         );
-        ctx.lineTo(key.x + r, hitLineY + key.height);
-        ctx.quadraticCurveTo(key.x, hitLineY + key.height, key.x, hitLineY + key.height - r);
+        ctx.lineTo(key.x + r, keyTop + key.height);
+        ctx.quadraticCurveTo(key.x, keyTop + key.height, key.x, keyTop + key.height - r);
         ctx.closePath();
         ctx.fill();
+
+        if (micPressed) {
+          ctx.fillStyle = 'rgba(3, 6, 12, 0.85)';
+          ctx.fillRect(key.x, hitLineY, key.width, 3);
+        }
 
         ctx.strokeStyle = activeColor ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.12)';
         ctx.lineWidth = 1;

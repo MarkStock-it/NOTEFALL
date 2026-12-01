@@ -32,6 +32,19 @@ const POLL_INTERVAL_MS = 28;
 const ONSET_STABLE_FRAMES = 2;
 const SILENCE_FRAMES_TO_RESET = 3;
 
+/**
+ * What the mic is hearing right now, shared with the on-screen keyboard so a
+ * key sinks when the physical piano plays it.
+ */
+export interface HeardNote {
+  midi: number | null;
+  cents: number;
+  /** performance.now() of the frame this reading came from. */
+  at: number;
+}
+
+export const NO_HEARD_NOTE: HeardNote = { midi: null, cents: 0, at: 0 };
+
 export const IDLE_MIC_FRAME: MicFrame = {
   rms: 0,
   frequency: null,
