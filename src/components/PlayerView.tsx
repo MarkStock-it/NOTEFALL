@@ -5,6 +5,7 @@ import { SongData } from '../types/note';
 import { pianoSynth } from '../audio/pianoSynth';
 import { PianoVisualizer, PlaybackClockState } from './PianoVisualizer';
 import { PlayerControls } from './PlayerControls';
+import { ListenPractice } from './ListenPractice';
 
 interface PlayerViewProps {
   song: SongData;
@@ -241,6 +242,9 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ song, initialSpeed }) =>
           onAudioError={setErrorMsg}
         />
       </div>
+
+      {/* Microphone scoring: listens to the room and grades what you play */}
+      <ListenPractice song={song} clockRef={clockRef} />
 
       {/* Playback & Practice Deck */}
       <PlayerControls
