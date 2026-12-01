@@ -91,6 +91,8 @@ export default function App() {
   const [activePlaylistIndex, setActivePlaylistIndex] = useState<number | null>(null);
   const [loadingSongId, setLoadingSongId] = useState<string | null>(null);
   const [songLoadError, setSongLoadError] = useState<string | null>(null);
+  // Below xl the practice cards live in a sheet over the stage.
+  const [playerPanelOpen, setPlayerPanelOpen] = useState(false);
 
   // Music creation tab state
   const [creatorTitle, setCreatorTitle] = useState('My Piano Piece');
@@ -316,7 +318,13 @@ export default function App() {
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-4 min-h-0 gap-3">
+      <main
+        className={
+          route === '/player'
+            ? 'flex min-h-0 w-full flex-1 flex-col'
+            : 'mx-auto flex min-h-0 w-full max-w-[1280px] flex-1 flex-col gap-3 px-4 py-4 sm:px-6'
+        }
+      >
         {route === '/' && (
           <TasteHomeScreen
             catalog={catalog}
@@ -342,9 +350,11 @@ export default function App() {
         )}
 
         {route === '/player' && (
-          <>
-            {/* Player Sub-header: Active song info + Prev/Next playlist navigation + Hand legend */}
-            <div className="shrink-0 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <PlayerView song={currentSong} initialSpeed={presetSpeed}>
+              {/* Song bar floats over the stage, like a film's title card */}
+              <div className="pointer-events-none absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-[#04060c]/92 via-[#04060c]/55 to-transparent px-3 pb-10 pt-2.5 sm:px-4">
+                <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#05070d]/88 px-3 py-2 backdrop-blur-md">
               <div className="flex items-center gap-2.5 text-sm text-[var(--nf-ink-muted)] min-w-0">
                 <span className="font-semibold text-[var(--nf-ink)] truncate">{currentSong.title}</span>
                 {currentSong.composer && (
@@ -405,29 +415,39 @@ export default function App() {
                     <span>Right (&ge; C4)</span>
                   </span>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPlayerPanelOpen((v) => !v)}
+                  aria-pressed={playerPanelOpen}
+                  className="inline-flex h-7 items-center gap-1.5 rounded-md border border-white/15 px-2 text-[11px] font-medium text-[var(--nf-ink-muted)] transition-colors hover:text-[var(--nf-ink)] xl:hidden"
+                >
+                  <Lightbulb className="h-3 w-3" />
+                  <span>Tips &amp; tutor</span>
+                </button>
               </div>
             </div>
+              </div>
 
-            {songLoadError && (
-              <div
-                role="alert"
-                className="shrink-0 text-xs text-red-200 bg-red-950/60 border border-red-800/80 rounded-lg px-3.5 py-2"
+              {songLoadError && (
+                <div
+                  role="alert"
+                  className="pointer-events-auto absolute left-1/2 top-24 z-40 -translate-x-1/2 rounded-lg border border-red-800/80 bg-red-950/90 px-3.5 py-2 text-xs text-red-200 backdrop-blur-md"
+                >
+                  {songLoadError}
+                </div>
+              )}
+
+              {/* Practice cards float over the keys; below xl they open as a sheet */}
+              <aside
+                className={`${
+                  playerPanelOpen ? 'flex' : 'hidden'
+                } pointer-events-auto absolute inset-x-3 bottom-3 z-30 max-h-[52%] flex-col gap-2 overflow-y-auto xl:inset-x-auto xl:bottom-3 xl:right-3 xl:top-16 xl:max-h-none xl:flex xl:w-[330px]`}
               >
-                {songLoadError}
-              </div>
-            )}
-
-            {/* Player Stage + Side FocusTip & Collapsible Tutor Chat */}
-            <div className="flex-1 flex flex-col lg:flex-row gap-4 min-h-0">
-              <div className="flex-1 flex flex-col min-h-0 min-w-0">
-                <PlayerView song={currentSong} initialSpeed={presetSpeed} />
-              </div>
-
-              <aside className="w-full lg:w-[320px] xl:w-[340px] shrink-0 flex flex-col gap-3 min-h-0 lg:overflow-y-auto">
                 {/* Focus Tip Panel */}
                 <section
                   aria-label="Practice Focus Tip"
-                  className="rounded-xl bg-[var(--nf-surface)] border border-[var(--nf-line)] p-4 space-y-2"
+                  className="space-y-2 rounded-xl border border-white/10 bg-[#05070d]/85 p-3 backdrop-blur-md"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -475,8 +495,8 @@ export default function App() {
                   isCatalogSong={isCatalogSong}
                 />
               </aside>
-            </div>
-          </>
+            </PlayerView>
+          </div>
         )}
 
         {route === '/create' && (

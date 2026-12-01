@@ -80,17 +80,13 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
   return (
     <section
       aria-label="Playback and practice controls"
-      className="bg-[var(--nf-surface)] border border-[var(--nf-line)] rounded-xl p-4 sm:p-5 space-y-4"
+      className="pointer-events-auto rounded-xl border border-white/10 bg-[#05070d]/90 px-3 py-2 shadow-[0_30px_70px_-40px_rgba(0,0,0,1)] backdrop-blur-md sm:px-4"
     >
-      {/* Seek Bar with A & B Loop Markers */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs text-[var(--nf-ink-muted)] font-mono tabular-nums">
-          <span>{formatTime(currentTime)}</span>
-          <span className="hidden font-sans text-xs text-[var(--nf-ink-muted)] sm:inline">
-            Space to play/pause · Click keys to audition
-          </span>
-          <span>{formatTime(duration)}</span>
-        </div>
+      {/* Scrubber: the only full-width line in the deck */}
+      <div className="flex items-center gap-2.5">
+        <span className="nf-num w-11 shrink-0 font-mono text-[11px] tabular-nums text-[var(--nf-ink-muted)]">
+          {formatTime(currentTime)}
+        </span>
 
         <div
           ref={trackRef}
@@ -112,113 +108,108 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
               onSeek(Math.min(duration, currentTime + 1));
             }
           }}
-          className="relative h-8 flex items-center cursor-pointer select-none touch-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded"
+          className="group relative flex h-6 flex-1 cursor-pointer touch-none select-none items-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nf-accent)]"
         >
-          {/* Base track */}
-          <div className="relative w-full h-2 bg-[var(--nf-surface-2)] rounded-full overflow-visible">
-            {/* A-B Loop Highlight Span */}
+          <div className="relative h-1.5 w-full rounded-full bg-white/15">
+            {/* A-B loop span */}
             {loopAPct !== null && loopBPct !== null && loopBPct > loopAPct && (
               <div
-                className={`absolute top-0 bottom-0 rounded-full transition-colors ${
-                  loopEnabled ? 'bg-amber-400/35 border-y border-amber-400/60' : 'bg-slate-600/40'
+                className={`absolute bottom-0 top-0 rounded-full transition-colors ${
+                  loopEnabled ? 'bg-amber-400/45' : 'bg-white/20'
                 }`}
-                style={{
-                  left: `${loopAPct}%`,
-                  width: `${loopBPct - loopAPct}%`,
-                }}
+                style={{ left: `${loopAPct}%`, width: `${loopBPct - loopAPct}%` }}
               />
             )}
 
-            {/* Playback Fill */}
+            {/* Played portion */}
             <div
-              className="absolute left-0 top-0 bottom-0 bg-blue-500 rounded-full pointer-events-none"
+              className="pointer-events-none absolute bottom-0 left-0 top-0 rounded-full bg-[var(--nf-accent)]"
               style={{ width: `${progressPct}%` }}
             />
 
-            {/* Loop Marker A */}
+            {/* Loop markers */}
             {loopAPct !== null && (
               <div
-                className="absolute -top-2.5 -translate-x-1/2 flex flex-col items-center pointer-events-none"
+                className="pointer-events-none absolute -top-2 -translate-x-1/2"
                 style={{ left: `${loopAPct}%` }}
               >
-                <span className="text-[11px] leading-none font-mono font-semibold text-amber-300 bg-[var(--nf-surface)] px-1 rounded">
+                <span className="rounded bg-[#05070d] px-1 font-mono text-[10px] font-semibold leading-none text-amber-300">
                   A
                 </span>
-                <span className="w-0.5 h-3.5 bg-amber-400" />
               </div>
             )}
-
-            {/* Loop Marker B */}
             {loopBPct !== null && (
               <div
-                className="absolute -top-2.5 -translate-x-1/2 flex flex-col items-center pointer-events-none"
+                className="pointer-events-none absolute -top-2 -translate-x-1/2"
                 style={{ left: `${loopBPct}%` }}
               >
-                <span className="text-[11px] leading-none font-mono font-semibold text-amber-300 bg-[var(--nf-surface)] px-1 rounded">
+                <span className="rounded bg-[#05070d] px-1 font-mono text-[10px] font-semibold leading-none text-amber-300">
                   B
                 </span>
-                <span className="w-0.5 h-3.5 bg-amber-400" />
               </div>
             )}
 
-            {/* Playhead Knob */}
+            {/* Playhead */}
             <div
-              className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-white border-2 border-blue-500 shadow-md transition-transform group-hover:scale-110 pointer-events-none"
+              className="pointer-events-none absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--nf-ink)] shadow-[0_0_0_2px_var(--nf-accent)] transition-transform group-hover:scale-110"
               style={{ left: `${progressPct}%` }}
             />
           </div>
         </div>
+
+        <span className="nf-num w-11 shrink-0 text-right font-mono text-[11px] tabular-nums text-[var(--nf-ink-muted)]">
+          {formatTime(duration)}
+        </span>
       </div>
 
-      {/* Transport + Speed + A-B Loop Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pt-1 border-t border-[var(--nf-line)]">
-        {/* Left: Transport */}
-        <div className="flex items-center gap-2.5">
+      {/* Transport, tempo and loop, one row on desktop */}
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-2">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onTogglePlay}
-            className="nf-btn min-h-[42px] px-5 whitespace-nowrap shrink-0"
+            aria-label={isPlaying ? 'Pause' : 'Play'}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--nf-accent)] text-[var(--nf-accent-ink)] transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nf-ink)]"
           >
-            {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
-            <span>{isPlaying ? 'Pause' : 'Play'}</span>
+            {isPlaying ? (
+              <Pause className="h-4 w-4 fill-current" />
+            ) : (
+              <Play className="h-4 w-4 translate-x-[1px] fill-current" />
+            )}
           </button>
 
           <button
             type="button"
             onClick={onRestart}
             title="Restart from beginning (R)"
-            className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-lg bg-[var(--nf-surface-2)] hover:bg-[var(--nf-line)] text-[var(--nf-ink)] text-sm font-medium border border-[var(--nf-line-strong)] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+            aria-label="Restart from beginning"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-[var(--nf-ink-muted)] transition-colors hover:border-white/30 hover:text-[var(--nf-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nf-accent)]"
           >
-            <RotateCcw className="w-4 h-4" />
-            <span>Restart</span>
+            <RotateCcw className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Center: Speed Slider (0.25x - 1.0x, pitch preserved) */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-3 min-w-[220px]">
-            <label
-              htmlFor="speed-slider"
-              className="text-xs font-medium text-[var(--nf-ink-muted)] whitespace-nowrap shrink-0"
-            >
-              Speed
-            </label>
-            <input
-              id="speed-slider"
-              type="range"
-              min={0.25}
-              max={1}
-              step={0.05}
-              value={speed}
-              onChange={(e) => onSpeedChange(parseFloat(e.target.value))}
-              className="notefall-slider w-28 sm:w-36"
-            />
-            <span className="font-mono text-xs font-semibold text-[var(--nf-ink)] tabular-nums w-11 text-right">
-              {speed.toFixed(2)}x
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1 p-1 bg-[var(--nf-bg-deep)] border border-[var(--nf-line)] rounded-lg">
+        <div className="flex items-center gap-2.5">
+          <label
+            htmlFor="speed-slider"
+            className="nf-label whitespace-nowrap text-[10px] text-[var(--nf-ink-muted)]"
+          >
+            Speed
+          </label>
+          <input
+            id="speed-slider"
+            type="range"
+            min={0.25}
+            max={1}
+            step={0.05}
+            value={speed}
+            onChange={(e) => onSpeedChange(parseFloat(e.target.value))}
+            className="notefall-slider w-20 sm:w-28"
+          />
+          <span className="nf-num w-10 font-mono text-[11px] font-semibold tabular-nums text-[var(--nf-ink)]">
+            {speed.toFixed(2)}x
+          </span>
+          <div className="flex items-center gap-0.5 rounded-md border border-white/10 bg-white/5 p-0.5">
             {SPEED_PRESETS.map((preset) => {
               const active = Math.abs(speed - preset) < 0.01;
               return (
@@ -226,10 +217,11 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
                   key={preset}
                   type="button"
                   onClick={() => onSpeedChange(preset)}
-                  className={`px-2.5 py-1 text-xs font-mono tabular-nums rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  aria-pressed={active}
+                  className={`rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums transition-colors ${
                     active
-                      ? 'bg-cyan-400 text-[#04121a] font-bold'
-                      : 'text-[var(--nf-ink-muted)] hover:text-[var(--nf-ink)] hover:bg-[var(--nf-surface-2)]'
+                      ? 'bg-[var(--nf-accent)] font-bold text-[var(--nf-accent-ink)]'
+                      : 'text-[var(--nf-ink-muted)] hover:text-[var(--nf-ink)]'
                   }`}
                 >
                   {preset}x
@@ -239,51 +231,53 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
           </div>
         </div>
 
-        {/* Right: Loop A-B Section */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={onSetLoopA}
-            className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+            title="Set loop start (A)"
+            className={`inline-flex h-7 items-center rounded-md border px-2 font-mono text-[10px] tabular-nums transition-colors ${
               loopA !== null
-                ? 'bg-amber-500/15 border-amber-500/50 text-amber-200 hover:bg-amber-500/25'
-                : 'bg-[var(--nf-surface-2)] border-[var(--nf-line-strong)] text-[var(--nf-ink-muted)] hover:bg-[var(--nf-line)]'
+                ? 'border-amber-500/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
+                : 'border-white/10 bg-white/5 text-[var(--nf-ink-muted)] hover:text-[var(--nf-ink)]'
             }`}
           >
-            {loopA !== null ? `A: ${formatTime(loopA)}` : 'Set A'}
+            {loopA !== null ? `A ${formatTime(loopA)}` : 'Set A'}
           </button>
 
           <button
             type="button"
             onClick={onSetLoopB}
-            className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+            title="Set loop end (B)"
+            className={`inline-flex h-7 items-center rounded-md border px-2 font-mono text-[10px] tabular-nums transition-colors ${
               loopB !== null
-                ? 'bg-amber-500/15 border-amber-500/50 text-amber-200 hover:bg-amber-500/25'
-                : 'bg-[var(--nf-surface-2)] border-[var(--nf-line-strong)] text-[var(--nf-ink-muted)] hover:bg-[var(--nf-line)]'
+                ? 'border-amber-500/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
+                : 'border-white/10 bg-white/5 text-[var(--nf-ink-muted)] hover:text-[var(--nf-ink)]'
             }`}
           >
-            {loopB !== null ? `B: ${formatTime(loopB)}` : 'Set B'}
+            {loopB !== null ? `B ${formatTime(loopB)}` : 'Set B'}
           </button>
 
           <button
             type="button"
             onClick={onToggleLoop}
             disabled={!hasValidLoopRange}
+            aria-pressed={loopEnabled && hasValidLoopRange}
             title={
               hasValidLoopRange
                 ? 'Toggle A-B loop playback (L)'
                 : 'Set both A and B points (with B after A) to enable looping'
             }
-            className={`inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-[10px] font-semibold transition-colors ${
               loopEnabled && hasValidLoopRange
-                ? 'bg-amber-500 text-slate-950 border-amber-400 hover:bg-amber-400'
+                ? 'border-amber-400 bg-amber-500 text-slate-950'
                 : hasValidLoopRange
-                ? 'bg-[var(--nf-surface-2)] text-[var(--nf-ink)] border-[var(--nf-line-strong)] hover:bg-[var(--nf-line)]'
-                : 'bg-[var(--nf-bg-deep)] text-[var(--nf-ink-muted)] border-[var(--nf-line)] cursor-not-allowed'
+                  ? 'border-white/20 bg-white/5 text-[var(--nf-ink)] hover:bg-white/10'
+                  : 'cursor-not-allowed border-white/10 text-[var(--nf-ink-faint)]'
             }`}
           >
-            <Repeat className="w-3.5 h-3.5" />
-            <span>{loopEnabled && hasValidLoopRange ? 'Looping' : 'Loop A–B'}</span>
+            <Repeat className="h-3 w-3" />
+            <span>{loopEnabled && hasValidLoopRange ? 'Looping' : 'Loop'}</span>
           </button>
 
           {(loopA !== null || loopB !== null) && (
@@ -292,12 +286,16 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
               onClick={onClearLoop}
               aria-label="Clear A-B loop markers"
               title="Clear loop markers"
-              className="inline-flex items-center justify-center min-h-[38px] px-2.5 py-1.5 rounded-lg text-xs text-[var(--nf-ink-muted)] hover:text-[var(--nf-ink)] bg-[var(--nf-bg-deep)] hover:bg-[var(--nf-surface-2)] border border-[var(--nf-line)] transition-colors shrink-0"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/10 bg-white/5 text-[var(--nf-ink-muted)] transition-colors hover:text-[var(--nf-ink)]"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="h-3 w-3" />
             </button>
           )}
         </div>
+
+        <span className="ml-auto hidden font-sans text-[10px] text-[var(--nf-ink-faint)] xl:inline">
+          Space play/pause · R restart · L loop
+        </span>
       </div>
     </section>
   );

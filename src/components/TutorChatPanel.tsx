@@ -76,7 +76,7 @@ export const TutorChatPanel: React.FC<TutorChatPanelProps> = ({
   return (
     <section
       aria-label="Piano Tutor Chat"
-      className="rounded-xl bg-[var(--nf-surface)] border border-[var(--nf-line)] flex flex-col overflow-hidden"
+      className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-[#05070d]/90 backdrop-blur-md"
     >
       <button
         type="button"
@@ -106,7 +106,7 @@ export const TutorChatPanel: React.FC<TutorChatPanelProps> = ({
           ) : (
             <>
               {/* Messages list */}
-              <div className="max-h-56 lg:max-h-64 overflow-y-auto space-y-2.5 pr-1">
+              <div className="max-h-40 space-y-2.5 overflow-y-auto pr-1 xl:max-h-56">
                 {messages.length === 0 ? (
                   <div className="space-y-2">
                     <p className="text-xs text-[var(--nf-ink-muted)] leading-relaxed">

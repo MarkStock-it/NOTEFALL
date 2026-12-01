@@ -11,9 +11,11 @@ import { ListenPractice } from './ListenPractice';
 interface PlayerViewProps {
   song: SongData;
   initialSpeed?: number;
+  /** Overlays drawn on top of the stage (song bar, practice cards, tutor). */
+  children?: React.ReactNode;
 }
 
-export const PlayerView: React.FC<PlayerViewProps> = ({ song, initialSpeed }) => {
+export const PlayerView: React.FC<PlayerViewProps> = ({ song, initialSpeed, children }) => {
   const resolvedInitialSpeed =
     typeof initialSpeed === 'number' && Number.isFinite(initialSpeed)
       ? Math.min(1.0, Math.max(0.25, Math.round(initialSpeed * 100) / 100))
@@ -214,29 +216,9 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ song, initialSpeed }) =>
   }, [handleTogglePlay, handleRestart, handleToggleLoop]);
 
   return (
-    <div className="flex flex-col flex-1 gap-4 min-h-0">
-      {errorMsg && (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-3 px-4 py-3 rounded-lg bg-red-950/60 border border-red-800/80 text-red-200 text-sm"
-        >
-          <div className="flex items-center gap-2.5">
-            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-            <span>{errorMsg}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setErrorMsg(null)}
-            aria-label="Dismiss error"
-            className="text-red-300 hover:text-[var(--nf-ink)] p-1"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
-
-      {/* Primary Interactive Visualizer Stage */}
-      <div className="relative flex-1 min-h-[340px] flex overflow-hidden rounded-2xl border border-[var(--nf-line)] bg-[var(--nf-bg-deep)] shadow-[0_40px_90px_-60px_rgba(56,189,248,0.85)]">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#04060c]">
+      {/* The stage: falling notes and the full 88-key keyboard */}
+      <div className="relative min-h-[360px] flex-1 overflow-hidden">
         <PianoVisualizer
           notes={song.notes}
           duration={song.duration}
@@ -246,29 +228,56 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ song, initialSpeed }) =>
           onAudioError={setErrorMsg}
           heardRef={heardRef}
         />
+
+        {children}
+
+        {errorMsg && (
+          <div
+            role="alert"
+            className="pointer-events-auto absolute left-1/2 top-20 z-40 flex -translate-x-1/2 items-center gap-2.5 rounded-lg border border-red-800/80 bg-red-950/90 px-3.5 py-2 text-xs text-red-100 backdrop-blur-md"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
+            <span>{errorMsg}</span>
+            <button
+              type="button"
+              onClick={() => setErrorMsg(null)}
+              aria-label="Dismiss error"
+              className="ml-1 p-0.5 text-red-300 transition-colors hover:text-[var(--nf-ink)]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Microphone scoring: listens to the room and grades what you play */}
-      <ListenPractice song={song} clockRef={clockRef} heardRef={heardRef} />
+      {/* Floating deck at the stage's bottom edge: mic scoring beside the transport */}
+      <div className="pointer-events-auto shrink-0 border-t border-white/10 bg-[#05070d] px-3 py-2 sm:px-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+          <div className="min-w-0 sm:w-[27rem] sm:shrink-0">
+            <ListenPractice song={song} clockRef={clockRef} heardRef={heardRef} />
+          </div>
 
-      {/* Playback & Practice Deck */}
-      <PlayerControls
-        isPlaying={isPlaying}
-        currentTime={currentTime}
-        duration={song.duration}
-        speed={speed}
-        loopEnabled={loopEnabled}
-        loopA={loopA}
-        loopB={loopB}
-        onTogglePlay={() => void handleTogglePlay()}
-        onRestart={handleRestart}
-        onSeek={handleSeek}
-        onSpeedChange={handleSpeedChange}
-        onSetLoopA={handleSetLoopA}
-        onSetLoopB={handleSetLoopB}
-        onToggleLoop={handleToggleLoop}
-        onClearLoop={handleClearLoop}
-      />
+          <div className="min-w-0 flex-1">
+            <PlayerControls
+              isPlaying={isPlaying}
+              currentTime={currentTime}
+              duration={song.duration}
+              speed={speed}
+              loopEnabled={loopEnabled}
+              loopA={loopA}
+              loopB={loopB}
+              onTogglePlay={() => void handleTogglePlay()}
+              onRestart={handleRestart}
+              onSeek={handleSeek}
+              onSpeedChange={handleSpeedChange}
+              onSetLoopA={handleSetLoopA}
+              onSetLoopB={handleSetLoopB}
+              onToggleLoop={handleToggleLoop}
+              onClearLoop={handleClearLoop}
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

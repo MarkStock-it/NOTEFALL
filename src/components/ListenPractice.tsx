@@ -71,10 +71,10 @@ const Metric: React.FC<{ label: string; value: string; accent?: boolean }> = ({
   value,
   accent,
 }) => (
-  <div className="flex flex-col gap-0.5">
-    <span className="nf-label text-[10px] leading-none">{label}</span>
+  <div className="flex items-baseline gap-1.5">
+    <span className="nf-label text-[9px] leading-none">{label}</span>
     <span
-      className={`nf-num font-mono text-sm leading-none ${
+      className={`nf-num font-mono text-[11px] leading-none tabular-nums ${
         accent ? 'text-[var(--nf-accent)]' : 'text-[var(--nf-ink)]'
       }`}
     >
@@ -209,29 +209,29 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
   const cents = Math.max(-50, Math.min(50, frame.cents));
   const level = Math.min(1, frame.rms * 7);
   const verdictTone =
-    verdict?.verdict.judgement === 'hit'
-      ? 'text-[var(--nf-accent)]'
-      : 'text-red-300';
+    verdict?.verdict.judgement === 'hit' ? 'text-[var(--nf-accent)]' : 'text-red-300';
 
   return (
     <section
       aria-label="Live scoring from your microphone"
-      className={`shrink-0 rounded-xl border bg-[var(--nf-surface)] transition-colors ${
-        listening ? 'border-[var(--nf-line-strong)]' : 'border-[var(--nf-line)]'
+      className={`pointer-events-auto w-fit max-w-full overflow-hidden rounded-xl border bg-[#05070d]/90 backdrop-blur-md transition-colors ${
+        listening ? 'border-[var(--nf-accent)]/40' : 'border-white/10'
       }`}
     >
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
+      {/* What the mic is doing, what it hears, what comes next */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-2.5 py-2">
         <button
           type="button"
           onClick={() => void handleToggle()}
           aria-pressed={listening}
-          className={`inline-flex min-h-[36px] items-center gap-2 rounded-lg border px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
+          title="Scores what you play — headphones recommended"
+          className={`inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-[11px] font-semibold whitespace-nowrap transition-colors ${
             listening
-              ? 'border-[var(--nf-accent)] bg-[var(--nf-accent-soft)] text-[var(--nf-accent)]'
-              : 'border-[var(--nf-line-strong)] text-[var(--nf-ink)] hover:bg-[var(--nf-surface-2)]'
+              ? 'border-[var(--nf-accent)]/60 bg-[var(--nf-accent-soft)] text-[var(--nf-accent)]'
+              : 'border-white/15 text-[var(--nf-ink)] hover:bg-white/10'
           }`}
         >
-          {listening ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
+          {listening ? <Mic className="h-3 w-3" /> : <MicOff className="h-3 w-3" />}
           <span>
             {status === 'live'
               ? 'Listening'
@@ -247,92 +247,84 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
           )}
         </button>
 
-        {/* What the mic hears right now */}
-        <div className="flex items-center gap-3">
-          <span className="nf-label">Hearing</span>
+        <div className="flex items-center gap-2">
+          <span className="nf-label text-[9px] leading-none">Hearing</span>
           <span
-            className={`nf-num w-[3.4rem] font-mono text-lg leading-none ${
+            className={`nf-num w-8 font-mono text-sm leading-none ${
               frame.midi !== null ? 'text-[var(--nf-ink)]' : 'text-[var(--nf-ink-faint)]'
             }`}
           >
             {frame.midi !== null ? midiToNoteName(frame.midi) : '—'}
           </span>
           <div className="flex flex-col gap-1" aria-hidden="true">
-            <div className="relative h-1.5 w-[86px] overflow-hidden rounded-full border border-[var(--nf-line)] bg-[var(--nf-bg-deep)]">
-              <span className="absolute left-1/2 top-0 bottom-0 w-px bg-[var(--nf-line-strong)]" />
+            <div className="relative h-1 w-14 overflow-hidden rounded-full border border-white/10 bg-black/50">
+              <span className="absolute bottom-0 left-1/2 top-0 w-px bg-white/20" />
               {frame.midi !== null && (
                 <span
-                  className="absolute top-0 bottom-0 w-1.5 -translate-x-1/2 rounded-full bg-[var(--nf-accent)] transition-[left] duration-100"
+                  className="absolute bottom-0 top-0 w-1 -translate-x-1/2 rounded-full bg-[var(--nf-accent)] transition-[left] duration-100"
                   style={{ left: `${((cents + 50) / 100) * 100}%` }}
                 />
               )}
             </div>
-            <div className="h-1 w-[86px] overflow-hidden rounded-full border border-[var(--nf-line)] bg-[var(--nf-bg-deep)]">
+            <div className="h-1 w-14 overflow-hidden rounded-full border border-white/10 bg-black/50">
               <span
                 className="block h-full rounded-full bg-[var(--nf-ink-faint)] transition-[width] duration-100"
                 style={{ width: `${level * 100}%` }}
               />
             </div>
           </div>
-          <span className="nf-num hidden w-[3.2rem] font-mono text-[11px] text-[var(--nf-ink-faint)] sm:inline">
+          <span className="nf-num w-8 font-mono text-[10px] tabular-nums text-[var(--nf-ink-faint)]">
             {frame.midi !== null ? `${cents > 0 ? '+' : ''}${cents}¢` : ''}
           </span>
         </div>
 
-        {/* What to play next */}
-        <div className="hidden min-w-[7rem] items-center gap-2 md:flex">
-          <span className="nf-label">Next</span>
-          <span className="nf-num font-mono text-xs text-[var(--nf-ink-muted)]">
+        <div className="flex items-center gap-1.5">
+          <span className="nf-label text-[9px] leading-none">Next</span>
+          <span className="nf-num font-mono text-[11px] text-[var(--nf-ink-muted)]">
             {nextMidis ? nextMidis.map(midiToNoteName).join(' · ') : '—'}
           </span>
         </div>
 
-        {/* Verdict flash */}
-        <div className="min-w-[6.5rem]">
-          {verdict && (
-            <span
-              key={verdict.key}
-              role="status"
-              className={`nf-verdict nf-num inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold ${verdictTone}`}
-            >
-              {verdict.verdict.judgement === 'hit' ? (
-                <Check className="h-3.5 w-3.5" />
-              ) : (
-                <X className="h-3.5 w-3.5" />
-              )}
-              <span>{verdict.verdict.midis.map(midiToNoteName).join(' ')}</span>
-            </span>
-          )}
-        </div>
-
-        {/* Score */}
-        <div className="ml-auto flex items-center gap-5">
-          <Metric label="Hit" value={`${score.hits}/${score.judged}`} />
-          <Metric label="Accuracy" value={`${score.accuracy}%`} accent={score.judged > 0} />
-          <Metric label="Streak" value={`${score.streak}`} />
-          <button
-            type="button"
-            onClick={handleReset}
-            disabled={score.judged === 0}
-            title="Reset this take"
-            aria-label="Reset score"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--nf-line)] text-[var(--nf-ink-muted)] transition-colors hover:bg-[var(--nf-surface-2)] hover:text-[var(--nf-ink)] disabled:opacity-40"
+        {verdict && (
+          <span
+            key={verdict.key}
+            role="status"
+            className={`nf-verdict nf-num ml-auto inline-flex items-center gap-1 font-mono text-[10px] font-semibold ${verdictTone}`}
           >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </button>
-        </div>
+            {verdict.verdict.judgement === 'hit' ? (
+              <Check className="h-3 w-3" />
+            ) : (
+              <X className="h-3 w-3" />
+            )}
+            <span>{verdict.verdict.midis.map(midiToNoteName).join(' ')}</span>
+          </span>
+        )}
+      </div>
+
+      {/* Score, on its own line so nothing is squeezed */}
+      <div className="flex items-center gap-4 border-t border-white/10 px-2.5 py-1.5">
+        <Metric label="Hit" value={`${score.hits}/${score.judged}`} />
+        <Metric label="Acc" value={`${score.accuracy}%`} accent={score.judged > 0} />
+        <Metric label="Streak" value={`${score.streak}`} />
+
+        <button
+          type="button"
+          onClick={handleReset}
+          disabled={score.judged === 0}
+          title="Reset this take"
+          aria-label="Reset score"
+          className="ml-auto inline-flex h-6 w-6 items-center justify-center rounded-md border border-white/10 text-[var(--nf-ink-muted)] transition-colors hover:bg-white/10 hover:text-[var(--nf-ink)] disabled:opacity-40"
+        >
+          <RotateCcw className="h-3 w-3" />
+        </button>
       </div>
 
       {error && (
-        <p role="alert" className="border-t border-[var(--nf-line)] px-4 py-2 text-[11px] text-red-300">
+        <p
+          role="alert"
+          className="border-t border-white/10 px-2.5 py-1.5 text-[10px] leading-snug text-red-300"
+        >
           {error}
-        </p>
-      )}
-
-      {!listening && !error && (
-        <p className="border-t border-[var(--nf-line)] px-4 py-2 text-[11px] text-[var(--nf-ink-faint)]">
-          Scores the notes you play along with the falling track. Headphones recommended — speaker
-          playback can be picked up by the mic.
         </p>
       )}
     </section>
