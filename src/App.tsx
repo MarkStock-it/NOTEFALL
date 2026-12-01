@@ -312,16 +312,6 @@ export default function App() {
             ))}
           </nav>
 
-          {/* Zone 3: Single Primary Action */}
-          <div className="hidden sm:flex items-center shrink-0">
-            <button
-              type="button"
-              onClick={() => navigate(cachedPlaylist ? '/playlist' : '/')}
-              className="nf-btn whitespace-nowrap shrink-0"
-            >
-              {cachedPlaylist ? 'My Playlist' : 'Build Playlist'}
-            </button>
-          </div>
         </div>
       </header>
 
