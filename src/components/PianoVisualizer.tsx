@@ -260,8 +260,14 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
 
       // A reading older than this means the mic went quiet or stopped.
       const heard = heardRef?.current;
-      const heardMidi =
-        heard && heard.midi !== null && nowMs - heard.at <= 400 ? heard.midi : null;
+      const heardMidis =
+        heard && nowMs - heard.at <= 400
+          ? heard.notes.length
+            ? heard.notes
+            : heard.midi !== null
+              ? [heard.midi]
+              : []
+          : [];
 
       // Look-ahead window (~2.6s at 1x) scales proportionally with playback speed
       const lookAheadSeconds = Math.max(0.35, BASE_LOOKAHEAD_SECONDS * clock.speed);
@@ -344,7 +350,8 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
       }
 
       // What you play on the physical piano wins over the score's own colour.
-      if (heardMidi !== null) activeKeyColors.set(heardMidi, 'mic');
+      // A chord lights every key the mic found, not just the loudest one.
+      for (const midi of heardMidis) activeKeyColors.set(midi, 'mic');
 
       // 3. Draw falling note bars (clip strictly to falling area above keyboard)
       ctx.save();

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Mic, MicOff, RotateCcw, X } from 'lucide-react';
+import { Check, Mic, MicOff, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 import { SongData } from '../types/note';
 import { midiToNoteName } from '../utils/music';
 import {
@@ -10,6 +10,8 @@ import {
   NO_HEARD_NOTE,
 } from '../audio/micPitch';
 import { buildScoreSteps, PracticeScorer, Verdict } from '../audio/practiceScore';
+import { loadTuningProfile, TuningProfile } from '../audio/tuningProfile';
+import { PianoCalibration } from './PianoCalibration';
 import { PlaybackClockState } from './PianoVisualizer';
 
 interface ListenPracticeProps {
@@ -19,7 +21,7 @@ interface ListenPracticeProps {
   heardRef?: React.MutableRefObject<HeardNote>;
 }
 
-type Status = 'off' | 'starting' | 'live';
+type Status = 'off' | 'starting' | 'calibrating' | 'live';
 
 interface ScoreReadout {
   hits: number;
@@ -38,6 +40,12 @@ const EMPTY_SCORE: ScoreReadout = {
   streak: 0,
   best: 0,
 };
+
+function formatHeardNotes(notes: number[]): string {
+  if (!notes.length) return '—';
+  const shown = notes.slice(0, 3).map(midiToNoteName).join(' ');
+  return notes.length > 3 ? `${shown} +${notes.length - 3}` : shown;
+}
 
 function readScore(scorer: PracticeScorer): ScoreReadout {
   return {
@@ -92,6 +100,9 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
   const verdictKeyRef = useRef(0);
 
   const [status, setStatus] = useState<Status>('off');
+  const [savedTuning, setSavedTuning] = useState<TuningProfile | null>(() => loadTuningProfile());
+  const [tuningCents, setTuningCents] = useState(savedTuning?.cents ?? 0);
+  const [calibrationMode, setCalibrationMode] = useState<'check' | 'measure'>('check');
   const [error, setError] = useState<string | null>(null);
   const [frame, setFrame] = useState<MicFrame>(IDLE_MIC_FRAME);
   const [score, setScore] = useState<ScoreReadout>(EMPTY_SCORE);
@@ -115,13 +126,17 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
     };
   }, [heardRef]);
 
+  const stopMic = useCallback(() => {
+    detectorRef.current?.stop();
+    detectorRef.current = null;
+    setStatus('off');
+    setFrame(IDLE_MIC_FRAME);
+    if (heardRef) heardRef.current = NO_HEARD_NOTE;
+  }, [heardRef]);
+
   const handleToggle = useCallback(async () => {
-    if (status === 'live' || status === 'starting') {
-      detectorRef.current?.stop();
-      detectorRef.current = null;
-      setStatus('off');
-      setFrame(IDLE_MIC_FRAME);
-      if (heardRef) heardRef.current = NO_HEARD_NOTE;
+    if (status !== 'off') {
+      stopMic();
       return;
     }
 
@@ -132,7 +147,13 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
       await detector.start();
       detectorRef.current = detector;
       if (heardRef) heardRef.current = NO_HEARD_NOTE;
-      setStatus('live');
+      const saved = loadTuningProfile();
+      setSavedTuning(saved);
+      detector.setTuningCents(saved?.cents ?? 0);
+      setCalibrationMode('check');
+      // Every take opens on the tuning check: one tap accepts a stored reading,
+      // three Cs measure a piano the app has never heard.
+      setStatus('calibrating');
     } catch (err) {
       detector.stop();
       detectorRef.current = null;
@@ -140,7 +161,25 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
       if (heardRef) heardRef.current = NO_HEARD_NOTE;
       setError(micErrorMessage(err));
     }
-  }, [status, heardRef]);
+  }, [status, heardRef, stopMic]);
+
+  const handleStartListening = useCallback((cents: number) => {
+    const detector = detectorRef.current;
+    if (!detector) return;
+    detector.setTuningCents(cents);
+    setTuningCents(cents);
+    setSavedTuning(loadTuningProfile());
+    setStatus('live');
+  }, []);
+
+  const handleCalibrationSkip = useCallback(() => {
+    handleStartListening(0);
+  }, [handleStartListening]);
+
+  const handleRecalibrate = useCallback(() => {
+    setCalibrationMode('measure');
+    setStatus('calibrating');
+  }, []);
 
   const handleReset = useCallback(() => {
     scorer.alignTo(clockRef.current.currentTime);
@@ -176,11 +215,17 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
 
       // Publish the heard note so the stage keyboard presses in time with you.
       if (heardRef) {
-        heardRef.current = { midi: micFrame.midi, cents: micFrame.cents, at: performance.now() };
+        heardRef.current = {
+          midi: micFrame.midi,
+          notes: micFrame.notes,
+          cents: micFrame.cents,
+          at: performance.now(),
+        };
       }
 
       if (clock.isPlaying) {
-        if (micFrame.onset !== null) scorer.addDetection(micFrame.onset, now);
+        // Every note that started this frame, so a chord is scored as a chord.
+        for (const onset of micFrame.onsets) scorer.addDetection(onset, now);
         scorer.tick(now);
         if (now >= song.duration - 0.2) scorer.tick(song.duration + 1);
       }
@@ -212,8 +257,20 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
     verdict?.verdict.judgement === 'hit' ? 'text-[var(--nf-accent)]' : 'text-red-300';
 
   return (
-    <section
-      aria-label="Live scoring from your microphone"
+    <>
+      {status === 'calibrating' && detectorRef.current && (
+        <PianoCalibration
+          detector={detectorRef.current}
+          saved={savedTuning}
+          initialMeasuring={calibrationMode === 'measure'}
+          onStart={handleStartListening}
+          onSkip={handleCalibrationSkip}
+          onCancel={stopMic}
+        />
+      )}
+
+      <section
+        aria-label="Live scoring from your microphone"
       className={`pointer-events-auto w-fit max-w-full overflow-hidden rounded-xl border bg-[#05070d]/90 backdrop-blur-md transition-colors ${
         listening ? 'border-[var(--nf-accent)]/40' : 'border-white/10'
       }`}
@@ -237,7 +294,9 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
               ? 'Listening'
               : status === 'starting'
                 ? 'Allow mic…'
-                : 'Listen & score'}
+                : status === 'calibrating'
+                  ? 'Calibrating'
+                  : 'Listen & score'}
           </span>
           {listening && (
             <span
@@ -250,11 +309,11 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
         <div className="flex items-center gap-2">
           <span className="nf-label text-[9px] leading-none">Hearing</span>
           <span
-            className={`nf-num w-8 font-mono text-sm leading-none ${
-              frame.midi !== null ? 'text-[var(--nf-ink)]' : 'text-[var(--nf-ink-faint)]'
+            className={`nf-num whitespace-nowrap font-mono text-sm leading-none ${
+              frame.notes.length ? 'text-[var(--nf-ink)]' : 'text-[var(--nf-ink-faint)]'
             }`}
           >
-            {frame.midi !== null ? midiToNoteName(frame.midi) : '—'}
+            {formatHeardNotes(frame.notes)}
           </span>
           <div className="flex flex-col gap-1" aria-hidden="true">
             <div className="relative h-1 w-14 overflow-hidden rounded-full border border-white/10 bg-black/50">
@@ -309,11 +368,24 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
 
         <button
           type="button"
+          onClick={handleRecalibrate}
+          disabled={!listening}
+          title="Re-measure your piano's tuning"
+          className="ml-auto inline-flex h-6 items-center gap-1 rounded-md border border-white/10 px-1.5 text-[var(--nf-ink-muted)] transition-colors hover:bg-white/10 hover:text-[var(--nf-ink)] disabled:opacity-40"
+        >
+          <SlidersHorizontal className="h-3 w-3" />
+          <span className="font-mono text-[9px] uppercase tracking-[0.08em]">
+            {tuningCents > 0 ? `+${tuningCents}¢` : `${tuningCents}¢`}
+          </span>
+        </button>
+
+        <button
+          type="button"
           onClick={handleReset}
           disabled={score.judged === 0}
           title="Reset this take"
           aria-label="Reset score"
-          className="ml-auto inline-flex h-6 w-6 items-center justify-center rounded-md border border-white/10 text-[var(--nf-ink-muted)] transition-colors hover:bg-white/10 hover:text-[var(--nf-ink)] disabled:opacity-40"
+          className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-white/10 text-[var(--nf-ink-muted)] transition-colors hover:bg-white/10 hover:text-[var(--nf-ink)] disabled:opacity-40"
         >
           <RotateCcw className="h-3 w-3" />
         </button>
@@ -327,6 +399,7 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
           {error}
         </p>
       )}
-    </section>
+      </section>
+    </>
   );
 };

@@ -270,11 +270,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Section eyebrows: one look for every page, so they stop competing with body copy. */
+.nf-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--nf-accent);
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ——— Surfaces: opaque, hairline, no blur, no resting shadows ——— */
 .nf-card {
   background: var(--nf-surface);
   border: 1px solid var(--nf-line);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 
 .nf-card-flat {
@@ -584,7 +596,7 @@
   min-height: 96px;
   padding: 12px 6px;
   border: 1px solid var(--nf-line);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--nf-surface);
   transition:
     border-color 200ms ease,
@@ -609,8 +621,8 @@
 .nf-stamp[aria-pressed='true'] {
   border-color: var(--nf-accent);
   background: var(--nf-accent-soft);
-  transform: rotate(-2.5deg) scale(1.02);
-  animation: nf-stamp-in 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: rotate(-1deg) scale(1.01);
+  animation: nf-stamp-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .nf-stamp[aria-pressed='true']::after {
@@ -642,10 +654,10 @@
     transform: rotate(0deg) scale(1);
   }
   38% {
-    transform: rotate(-4deg) scale(1.12);
+    transform: rotate(-2deg) scale(1.05);
   }
   100% {
-    transform: rotate(-2.5deg) scale(1.02);
+    transform: rotate(-1deg) scale(1.01);
   }
 }
 

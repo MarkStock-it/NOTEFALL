@@ -171,7 +171,7 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
         />
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 pb-[176px] pt-10 sm:px-6 sm:pb-[214px] sm:pt-14">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-12">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10">
             <div>
               <p className="nf-label">Free piano studio · SDG 4 &amp; 10</p>
 
@@ -207,50 +207,46 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
               </div>
             </div>
 
-            {/* Live readout — fills the hero's right column on desktop */}
-            <div className="rounded-xl border border-[var(--nf-line)] p-4 lg:self-stretch lg:flex lg:flex-col lg:justify-between">
+            {/* Live readout — a hairline column, not a second card */}
+            <div className="lg:flex lg:flex-col lg:justify-end lg:self-stretch lg:border-l lg:border-[var(--nf-line)] lg:pl-6">
               <p className="nf-label hidden lg:block">This session</p>
 
-              <dl className="flex items-center gap-8 lg:mt-4 lg:flex-1 lg:flex-col lg:items-stretch lg:justify-center lg:gap-0">
-                <div className="lg:border-b lg:border-[var(--nf-line)] lg:py-3">
+              <dl className="flex items-center gap-8 lg:mt-4 lg:flex-col lg:items-stretch lg:gap-0">
+                <div className="lg:py-3">
                   <dt className="nf-label">Keys played</dt>
-                  <dd className="nf-num mt-1 text-lg tabular-nums text-[var(--nf-ink)] lg:mt-1.5 lg:font-display lg:text-[2rem] lg:leading-none">
+                  <dd className="nf-num mt-1 text-lg tabular-nums text-[var(--nf-ink)] lg:mt-1 lg:font-display lg:text-[2.25rem] lg:leading-none">
                     {playedKeys}
                   </dd>
                 </div>
-                <div className="lg:border-b lg:border-[var(--nf-line)] lg:py-3">
+                <div className="lg:border-t lg:border-[var(--nf-line)] lg:py-3">
                   <dt className="nf-label">Streak</dt>
-                  <dd className="nf-num mt-1 text-lg tabular-nums text-[var(--nf-ink)] lg:mt-1.5 lg:font-display lg:text-[2rem] lg:leading-none">
+                  <dd className="nf-num mt-1 text-lg tabular-nums text-[var(--nf-ink)] lg:mt-1 lg:font-display lg:text-[2.25rem] lg:leading-none">
                     {combo > 1 ? `×${combo}` : '—'}
-                  </dd>
-                </div>
-                <div className="lg:py-3">
-                  <dt className="nf-label">Typing</dt>
-                  <dd className="mt-1 text-sm text-[var(--nf-ink-muted)] lg:mt-1.5 lg:font-display lg:text-[2rem] lg:leading-none lg:text-[var(--nf-ink)]">
-                    A–K
                   </dd>
                 </div>
               </dl>
 
-              <p className="nf-label mt-4 hidden leading-relaxed lg:block">Live · playable below</p>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--nf-ink-muted)]">
+                Play from your keyboard: A–K
+              </p>
             </div>
           </div>
         </div>
 
         <div className="absolute inset-x-0 bottom-0 z-20">
-          <PianoStage onNotePlayed={handleNotePlayed} />
+          {/* The keys keep the text measure, so neither end is cut by the stage. */}
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <PianoStage onNotePlayed={handleNotePlayed} />
+          </div>
         </div>
       </section>
 
       {/* ——— The console ——— */}
-      <div id="start-run" className="mx-auto max-w-6xl scroll-mt-6 pt-12 sm:pt-14">
+      <div id="start-run" className="mx-auto max-w-6xl scroll-mt-6 pt-16 sm:pt-20">
         <div className="flex flex-wrap items-end justify-between gap-5 border-b border-[var(--nf-line)] pb-5">
-          <div className="flex items-center gap-3">
-            <span className="nf-rec" aria-hidden="true" />
-            <div>
-              <p className="nf-label">Build your run</p>
-              <h2 className="nf-title mt-2 text-[var(--nf-ink)]">Load the rack.</h2>
-            </div>
+          <div>
+            <p className="nf-label">Build your run</p>
+            <h2 className="nf-title mt-2 text-[var(--nf-ink)]">Load the rack.</h2>
           </div>
           <p className="max-w-[32ch] text-sm leading-relaxed text-[var(--nf-ink-muted)]">
             Five tracks. Turn the dial to set where you start, stamp a mood, slide in anything
@@ -258,13 +254,13 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
           </p>
         </div>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[19rem_15rem_minmax(0,1fr)] lg:items-stretch lg:gap-10">
+        <div className="mt-6 grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)_19rem] lg:items-stretch">
           {/* Level */}
-          <section className="order-1 lg:order-none lg:col-start-2 lg:row-start-1">
+          <section className="order-1 lg:order-none lg:col-start-1 lg:row-start-1">
             <div className="flex h-full flex-col rounded-xl border border-[var(--nf-line)] p-4">
               <div className="flex items-baseline justify-between gap-2">
                 <p className="nf-label">01 · Level</p>
-                <p className="nf-label text-[var(--nf-ink-faint)]">3 stops</p>
+                <p className="nf-num font-mono text-[11px] text-[var(--nf-ink-muted)]">3 stops</p>
               </div>
 
               <div className="mx-auto mt-3 flex w-full max-w-[208px] flex-1 flex-col justify-center">
@@ -358,7 +354,7 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
           </section>
 
           {/* Moods */}
-          <section className="order-2 lg:order-none lg:col-start-3 lg:row-start-1">
+          <section className="order-2 lg:order-none lg:col-start-2 lg:row-start-1">
             <div className="flex h-full flex-col rounded-xl border border-[var(--nf-line)] p-4">
               <div className="flex items-baseline justify-between gap-2">
                 <p className="nf-label">02 · Mood</p>
@@ -397,17 +393,17 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
               </div>
 
               <p className="mt-3 text-xs leading-relaxed text-[var(--nf-ink-muted)]">
-                Numbers are how many pieces sit behind each mood. Skip it and the run stays
+                Each number counts the pieces behind that mood. Pick none and the run stays
                 balanced.
               </p>
             </div>
           </section>
 
           {/* Rack */}
-          <aside className="order-3 lg:order-none lg:col-start-1 lg:row-start-1">
+          <aside className="order-3 lg:order-none lg:col-start-3 lg:row-start-1">
             <div className="flex h-full flex-col rounded-xl border border-[var(--nf-line)] bg-[var(--nf-surface)] p-4">
               <div className="flex items-baseline justify-between gap-3">
-                <p className="nf-label">The run</p>
+                <p className="nf-label">03 · The run</p>
                 <p className="nf-num font-mono text-[11px] text-[var(--nf-ink-muted)]">
                   {pickedSongs.length}/{RUN_SLOTS}
                 </p>
@@ -461,8 +457,8 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
           </aside>
         </div>
 
-        {/* Action bar — closes the console */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--nf-line)] bg-[var(--nf-surface)] px-4 py-3">
+        {/* Action bar — a rule, not a fourth box */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--nf-line)] pt-5">
           <div className="min-w-0">
             <p className="font-display text-[1.35rem] leading-none text-[var(--nf-ink)]">
               {pickedSongs.length}/{RUN_SLOTS} loaded
@@ -488,7 +484,7 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
         )}
 
         {/* ——— The crate ——— */}
-        <section className="mt-12 border-t border-[var(--nf-line)] pt-8">
+        <section className="mt-20 border-t border-[var(--nf-line)] pt-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="nf-label">03 · The crate</p>
@@ -592,9 +588,8 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
       <footer className="-mx-4 border-t border-[var(--nf-line)] sm:-mx-6">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 sm:flex-row sm:items-end sm:justify-between sm:px-6">
           <p className="max-w-[52ch] text-sm leading-relaxed text-[var(--nf-ink-muted)]">
-            NoteFall is a free visual piano studio: lessons cost money and many learners have no
-            teacher, so practice here is guided, slow and personal. It supports UN SDG 4 (quality
-            education) and SDG 10 (reduced inequalities).
+            A free visual piano studio for learners without a teacher, built around UN SDG 4
+            (quality education) and SDG 10 (reduced inequalities).
           </p>
           <p className="nf-label shrink-0">SDG 4 · SDG 10 · 2026</p>
         </div>

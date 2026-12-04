@@ -30,17 +30,15 @@ export const LogsPage: React.FC = () => {
   const failCount = logs.length - successCount;
 
   return (
-    <div className="flex-1 overflow-y-auto py-4 sm:py-6">
-      <div className="max-w-5xl mx-auto space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="flex-1 overflow-y-auto py-6 sm:py-8">
+      <div className="max-w-5xl mx-auto space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[var(--nf-line)] pb-5">
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--nf-accent)]/80">
-              Diagnostics
-            </p>
-            <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-[var(--nf-ink)]">
+            <p className="nf-eyebrow">Diagnostics</p>
+            <h1 className="nf-subhead mt-3 text-[var(--nf-ink)]">
               AI Prompt Logs
             </h1>
-            <p className="text-xs sm:text-sm text-[var(--nf-ink-muted)] mt-1 font-mono tabular-nums">
+            <p className="mt-2 text-xs sm:text-sm text-[var(--nf-ink-muted)] font-mono tabular-nums">
               {logs.length} calls · {successCount} succeeded · {failCount} failed · source:
               /server/logs/ai-prompts.jsonl
             </p>
@@ -72,7 +70,7 @@ export const LogsPage: React.FC = () => {
             <span>Loading prompt logs...</span>
           </div>
         ) : logs.length === 0 ? (
-          <div className="rounded-xl bg-[var(--nf-surface)] border border-[var(--nf-line)] p-8 text-center text-sm text-[var(--nf-ink-muted)]">
+                      <div className="rounded-xl bg-[var(--nf-surface)] border border-[var(--nf-line)] p-8 text-center text-sm leading-relaxed text-[var(--nf-ink-muted)]">
             No Gemini API calls logged yet. Create a playlist or ask the Piano Tutor a question to record entries.
           </div>
         ) : (
