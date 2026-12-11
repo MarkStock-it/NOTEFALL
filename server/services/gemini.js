@@ -2,7 +2,24 @@ import { GoogleGenAI, Type } from '@google/genai';
 import { CATALOG_SONGS, getCatalogMetadata } from '../data/catalog.js';
 import { appendPromptLog } from './logger.js';
 
-const MODEL_NAME = 'gemini-4-hydrogen';
+// The primary model is a capacity-limited endpoint: Google answers 503 UNAVAILABLE
+// during demand spikes. Try it first, then fall back to other Gemini 4/3.8 models
+// so a busy model never reaches the user as "AI unavailable".
+const PRIMARY_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
+const FALLBACK_MODELS = (process.env.GEMINI_FALLBACK_MODELS ?? 'gemini-4-neon,gemini-3.8-flash')
+  .split(',')
+  .map((name) => name.trim())
+  .filter(Boolean);
+const MODEL_CHAIN = [...new Set([PRIMARY_MODEL, ...FALLBACK_MODELS])];
+const MODEL_NAME = MODEL_CHAIN[0];
+
+const ATTEMPTS_PER_MODEL = 2;
+const RETRY_BASE_DELAY_MS = 500;
+const REQUEST_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS) || 60_000;
+// Playlist picking and tutor answers are short, low-reasoning tasks. High thinking
+// was responsible for multi-minute responses; keep it cheap and fast.
+const THINKING_LEVEL = process.env.GEMINI_THINKING_LEVEL || 'low';
+const RETRYABLE_STATUS = new Set([408, 429, 500, 502, 503, 504]);
 
 const PLAYLIST_SYSTEM_PROMPT =
   'You are a friendly, beginner-focused piano teacher. Choose ONLY songs from the provided catalog, using their exact ids. Never invent songs. Keep reasons to one or two short sentences.';
@@ -27,8 +44,106 @@ function getClient() {
       headers: {
         'User-Agent': 'aistudio-build',
       },
+      timeout: REQUEST_TIMEOUT_MS,
+      // Retries are handled explicitly below so each attempt can fall through to
+      // the next model instead of silently burning minutes inside the SDK.
+      retryOptions: { attempts: 1 },
     },
   });
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function getErrorStatus(err) {
+  if (!err || typeof err !== 'object') return null;
+  if (typeof err.status === 'number') return err.status;
+  if (typeof err.statusCode === 'number') return err.statusCode;
+  const message = typeof err.message === 'string' ? err.message.trim() : '';
+  if (message.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(message);
+      const code = parsed?.error?.code ?? parsed?.code;
+      if (typeof code === 'number') return code;
+    } catch {
+      // Not JSON; fall through to the regex below.
+    }
+  }
+  const match = message.match(/\b(4\d{2}|5\d{2})\b/);
+  return match ? Number(match[1]) : null;
+}
+
+function errorMessageOf(err) {
+  return err instanceof Error ? err.message : 'Gemini request failed';
+}
+
+function isRetryable(err) {
+  const status = getErrorStatus(err);
+  if (status !== null) return RETRYABLE_STATUS.has(status);
+  // No HTTP status: timeouts and socket errors are worth one more try.
+  return true;
+}
+
+/**
+ * Calls Gemini with the configured model chain. A model that is out of capacity
+ * (503 UNAVAILABLE) is retried once, then the next model in the chain is tried.
+ * Throws only once every model has failed.
+ */
+async function generateWithFallback(ai, { contents, config }) {
+  const attempts = [];
+
+  for (const model of MODEL_CHAIN) {
+    for (let attempt = 1; attempt <= ATTEMPTS_PER_MODEL; attempt += 1) {
+      const startedAt = Date.now();
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents,
+          config: {
+            ...config,
+            thinkingConfig: { ...(config.thinkingConfig || {}), thinkingLevel: THINKING_LEVEL },
+          },
+        });
+        return {
+          response,
+          model,
+          attempts: [
+            ...attempts,
+            { model, attempt, status: 200, latencyMs: Date.now() - startedAt },
+          ],
+        };
+      } catch (err) {
+        const status = getErrorStatus(err);
+        const message = errorMessageOf(err);
+        attempts.push({ model, attempt, status, latencyMs: Date.now() - startedAt, error: message });
+
+        // An invalid key fails on every model too. A 403 is often model-specific
+        // (tier/availability), so it still moves on to the next model.
+        if (status === 401) {
+          const authError = new Error(message);
+          authError.attempts = attempts;
+          throw authError;
+        }
+
+        if (isRetryable(err) && attempt < ATTEMPTS_PER_MODEL) {
+          await sleep(RETRY_BASE_DELAY_MS * attempt);
+          continue;
+        }
+        break;
+      }
+    }
+  }
+
+  const tried = attempts.map(
+    (a) => `${a.model} (${a.status ?? 'network error'})`
+  );
+  const lastError = attempts[attempts.length - 1]?.error ?? 'unknown error';
+  const error = new Error(
+    `Every Gemini model in the chain failed: ${tried.join(', ')}. Last error: ${lastError}`
+  );
+  error.attempts = attempts;
+  throw error;
 }
 
 function clampSpeed(value, difficulty = 'beginner') {
@@ -123,8 +238,7 @@ export async function generatePlaylist({ level, likedSongIds, likedMoods }) {
   }
 
   try {
-    const response = await ai.models.generateContent({
-      model: MODEL_NAME,
+    const { response, model: usedModel } = await generateWithFallback(ai, {
       contents: userPrompt,
       config: {
         systemInstruction: PLAYLIST_SYSTEM_PROMPT,
@@ -202,7 +316,7 @@ export async function generatePlaylist({ level, likedSongIds, likedMoods }) {
 
     await appendPromptLog({
       endpoint: '/api/playlist',
-      model: MODEL_NAME,
+      model: usedModel,
       systemPrompt: PLAYLIST_SYSTEM_PROMPT,
       userPrompt,
       response: rawText,
@@ -217,10 +331,10 @@ export async function generatePlaylist({ level, likedSongIds, likedMoods }) {
     };
   } catch (err) {
     const latencyMs = Date.now() - startMs;
-    const errorMessage = err instanceof Error ? err.message : 'Gemini request failed';
+    const errorMessage = errorMessageOf(err);
     await appendPromptLog({
       endpoint: '/api/playlist',
-      model: MODEL_NAME,
+      model: MODEL_CHAIN.join(' -> '),
       systemPrompt: PLAYLIST_SYSTEM_PROMPT,
       userPrompt,
       response: null,
@@ -281,8 +395,7 @@ ${historyLines ? `Recent conversation:\n${historyLines}\n\n` : ''}Student questi
   }
 
   try {
-    const response = await ai.models.generateContent({
-      model: MODEL_NAME,
+    const { response, model: usedModel } = await generateWithFallback(ai, {
       contents: userPrompt,
       config: {
         systemInstruction: TUTOR_SYSTEM_PROMPT,
@@ -298,7 +411,7 @@ ${historyLines ? `Recent conversation:\n${historyLines}\n\n` : ''}Student questi
 
     await appendPromptLog({
       endpoint: '/api/tutor',
-      model: MODEL_NAME,
+      model: usedModel,
       systemPrompt: TUTOR_SYSTEM_PROMPT,
       userPrompt,
       response: answer,
@@ -309,10 +422,10 @@ ${historyLines ? `Recent conversation:\n${historyLines}\n\n` : ''}Student questi
     return { reply: answer };
   } catch (err) {
     const latencyMs = Date.now() - startMs;
-    const errorMessage = err instanceof Error ? err.message : 'Gemini tutor request failed';
+    const errorMessage = errorMessageOf(err);
     await appendPromptLog({
       endpoint: '/api/tutor',
-      model: MODEL_NAME,
+      model: MODEL_CHAIN.join(' -> '),
       systemPrompt: TUTOR_SYSTEM_PROMPT,
       userPrompt,
       response: null,
@@ -320,6 +433,21 @@ ${historyLines ? `Recent conversation:\n${historyLines}\n\n` : ''}Student questi
       success: false,
       error: errorMessage,
     });
+
+    // Surface a friendly message when every model is out of capacity, but keep
+    // auth/validation errors as-is so they are not disguised as an outage.
+    if (err && typeof err === 'object' && 'attempts' in err) {
+      const statuses = err.attempts.map((a) => a.status);
+      const capacityOnly = statuses.every((s) => s === null || RETRYABLE_STATUS.has(s));
+      if (capacityOnly) {
+        const busy = new Error(
+          'The AI tutor is busy right now. Please try again in a moment.'
+        );
+        busy.statusCode = 503;
+        throw busy;
+      }
+    }
+
     throw err;
   }
 }

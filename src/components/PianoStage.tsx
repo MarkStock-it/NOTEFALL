@@ -304,7 +304,7 @@ export function PianoStage({ onNotePlayed }: PianoStageProps) {
       </div>
 
       {/* Keyboard body / floor */}
-      <div className="h-2 w-full bg-[var(--nf-bg-deep)]" />
+      <div className="h-2 w-full bg-[var(--nf-ink)]" />
     </div>
   );
 }

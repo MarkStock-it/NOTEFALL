@@ -216,7 +216,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ song, initialSpeed, chil
   }, [handleTogglePlay, handleRestart, handleToggleLoop]);
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#04060c]">
+    <div className="nf-stage-scope relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--nf-stage)]">
       {/* The stage: falling notes and the full 88-key keyboard */}
       <div className="relative min-h-[360px] flex-1 overflow-hidden">
         <PianoVisualizer
@@ -251,7 +251,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ song, initialSpeed, chil
       </div>
 
       {/* Floating deck at the stage's bottom edge: mic scoring beside the transport */}
-      <div className="pointer-events-auto shrink-0 border-t border-white/10 bg-[#05070d] px-3 py-2 sm:px-4">
+      <div className="pointer-events-auto shrink-0 border-t border-[var(--nf-stage-line)] bg-[var(--nf-stage-2)] px-3 py-2 sm:px-4">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
           <div className="min-w-0 sm:w-[27rem] sm:shrink-0">
             <ListenPractice song={song} clockRef={clockRef} heardRef={heardRef} />

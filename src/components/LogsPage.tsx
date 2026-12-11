@@ -31,7 +31,7 @@ export const LogsPage: React.FC = () => {
 
   return (
     <div className="flex-1 overflow-y-auto py-6 sm:py-8">
-      <div className="max-w-5xl mx-auto space-y-4">
+      <div className="w-full space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[var(--nf-line)] pb-5">
           <div>
             <p className="nf-eyebrow">Diagnostics</p>
@@ -58,7 +58,7 @@ export const LogsPage: React.FC = () => {
         {errorMsg && (
           <div
             role="alert"
-            className="text-xs sm:text-sm text-red-200 bg-red-950/60 border border-red-800/80 rounded-lg px-4 py-3"
+            className="text-xs sm:text-sm text-red-800 bg-red-50 border border-red-300 rounded-lg px-4 py-3"
           >
             {errorMsg}
           </div>
@@ -109,8 +109,8 @@ export const LogsPage: React.FC = () => {
                       <span
                         className={`px-2 py-0.5 rounded font-sans font-semibold ${
                           entry.success
-                            ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
-                            : 'bg-red-500/15 text-red-300 border border-red-500/40'
+                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
+                            : 'bg-red-50 text-red-800 border border-red-300'
                         }`}
                       >
                         {entry.success ? 'Success' : 'Failed'}
@@ -122,8 +122,8 @@ export const LogsPage: React.FC = () => {
                     <div className="px-4 pb-4 pt-2 border-t border-[var(--nf-line)] space-y-3 text-xs">
                       {entry.error && (
                         <div>
-                          <div className="font-semibold text-red-300 mb-1">Error</div>
-                          <pre className="p-3 rounded-lg bg-red-950/40 border border-red-800/60 text-red-200 whitespace-pre-wrap font-mono overflow-x-auto">
+                          <div className="font-semibold text-red-800 mb-1">Error</div>
+                          <pre className="p-3 rounded-lg bg-red-50 border border-red-300 text-red-900 whitespace-pre-wrap font-mono overflow-x-auto">
                             {entry.error}
                           </pre>
                         </div>

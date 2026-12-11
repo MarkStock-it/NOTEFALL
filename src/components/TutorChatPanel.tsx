@@ -76,7 +76,7 @@ export const TutorChatPanel: React.FC<TutorChatPanelProps> = ({
   return (
     <section
       aria-label="Piano Tutor Chat"
-      className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-[#05070d]/90 backdrop-blur-md"
+      className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-[var(--nf-stage-line)] bg-[var(--nf-surface)]"
     >
       <button
         type="button"
@@ -131,7 +131,7 @@ export const TutorChatPanel: React.FC<TutorChatPanelProps> = ({
                       key={idx}
                       className={`rounded-lg px-3 py-2 text-xs leading-relaxed ${
                         msg.role === 'user'
-                          ? 'bg-blue-600/20 border border-blue-500/40 text-blue-100 ml-5'
+                          ? 'bg-[var(--nf-accent-soft)] border border-[var(--nf-accent)]/40 text-[var(--nf-ink)] ml-5'
                           : 'bg-[var(--nf-bg)] border border-[var(--nf-line)] text-[var(--nf-ink)] mr-3'
                       }`}
                     >
@@ -169,7 +169,7 @@ export const TutorChatPanel: React.FC<TutorChatPanelProps> = ({
                   disabled={isLoading}
                   placeholder="Ask about rhythm, tempo, hands..."
                   aria-label="Ask the piano tutor a question"
-                  className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-[var(--nf-bg)] border border-[var(--nf-line)] text-xs text-[var(--nf-ink)] placeholder:text-[var(--nf-ink-muted)] focus:outline-none focus:border-blue-500"
+                  className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-[var(--nf-bg)] border border-[var(--nf-line)] text-xs text-[var(--nf-ink)] placeholder:text-[var(--nf-ink-muted)] focus:outline-none focus:border-[var(--nf-accent)]"
                 />
                 <button
                   type="submit"

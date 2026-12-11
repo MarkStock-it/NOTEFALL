@@ -1,35 +1,47 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 /* ————————————————————————————————————————————————
-   Tokens: one hue family (navy), one accent, one type ladder.
-   Colour is used for meaning, never for decoration.
+   NoteFall design tokens.
+   Paper and ink for the studio. A warm charcoal scope
+   (.nf-stage-scope) holds the practice stage and the player.
+   One accent, used only for actions and the active state.
    ———————————————————————————————————————————————— */
 :root {
-  --nf-bg: #080a11;
-  --nf-bg-deep: #060810;
-  --nf-surface: #0d1119;
-  --nf-surface-2: #111722;
-  --nf-line: #1d2532;
-  --nf-line-strong: #2b3545;
+  /* Paper */
+  --nf-bg: #f6f1e7;
+  --nf-bg-deep: #efe8da;
+  --nf-surface: #fffcf5;
+  --nf-surface-2: #f1eadd;
+  --nf-line: #e2d8c6;
+  --nf-line-strong: #c9bba2;
 
-  --nf-ink: #e9eef6;
-  --nf-ink-muted: #a2b0c2;
-  --nf-ink-faint: #6e7d91;
+  /* Ink */
+  --nf-ink: #1b1813;
+  --nf-ink-muted: #5c5447;
+  --nf-ink-faint: #6f6656;
 
-  --nf-accent: #5fc8dc;
-  --nf-accent-hover: #78d3e4;
-  --nf-accent-ink: #04141a;
-  --nf-accent-soft: rgba(95, 200, 220, 0.12);
+  /* One accent: carmine, like a red pencil on sheet music */
+  --nf-accent: #a63427;
+  --nf-accent-hover: #8f2a1f;
+  --nf-accent-ink: #fff8f1;
+  --nf-accent-soft: rgba(166, 52, 39, 0.09);
 
-  /* semantic only: hands */
-  --nf-left: #5b93d6;
-  --nf-right: #48b08c;
+  /* Semantic: hands */
+  --nf-left: #4c7ab0;
+  --nf-right: #3d8569;
+
+  /* The stage */
+  --nf-stage: #15120e;
+  --nf-stage-2: #1d1914;
+  --nf-stage-line: rgba(246, 241, 231, 0.14);
+  --nf-stage-ink: #f6f1e7;
+  --nf-stage-muted: #b3aa9a;
 
   --nf-s1: 4px;
   --nf-s2: 8px;
@@ -40,13 +52,13 @@
   --nf-s7: 64px;
   --nf-s8: 104px;
 
-  /* Fluid ladder — every size on the page is one of these. */
-  --step--1: clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem); /* 12→13 label */
+  /* Fluid ladder: every size on the page is one of these steps. */
+  --step--1: clamp(0.75rem, 0.73rem + 0.08vw, 0.8125rem); /* 12→13 label */
   --step-0: clamp(1rem, 0.97rem + 0.14vw, 1.0625rem); /* 16→17 body */
-  --step-1: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem); /* 20→24 subhead */
-  --step-2: clamp(1.6rem, 1.36rem + 1vw, 2.15rem); /* 26→34 title */
-  --step-3: clamp(2.1rem, 1.5rem + 2.6vw, 3.4rem); /* 34→54 head */
-  --step-4: clamp(2.9rem, 1.6rem + 5.2vw, 5.5rem); /* 46→88 display */
+  --step-1: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem); /* 19→22 subhead */
+  --step-2: clamp(1.5rem, 1.3rem + 0.9vw, 1.9rem); /* 24→30 title */
+  --step-3: clamp(2rem, 1.45rem + 2.4vw, 3.25rem); /* 32→52 head */
+  --step-4: clamp(2.75rem, 1.7rem + 4.6vw, 5.25rem); /* 44→84 display */
 }
 
 @layer base {
@@ -76,8 +88,8 @@
   }
 
   ::selection {
-    background: var(--nf-accent-soft);
-    color: var(--nf-ink);
+    background: var(--nf-accent);
+    color: var(--nf-accent-ink);
   }
 
   :focus-visible {
@@ -87,173 +99,46 @@
   }
 }
 
-/* ——— Type scale ——— */
+/* ——— Type ——— */
 .nf-display {
   font-family: var(--font-display);
   font-size: var(--step-4);
-  line-height: 0.92;
-  letter-spacing: -0.02em;
-  font-weight: 400;
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  font-weight: 420;
+  font-variation-settings: "SOFT" 30, "WONK" 0;
 }
 
 .nf-title {
   font-family: var(--font-display);
   font-size: var(--step-3);
-  line-height: 1.04;
-  letter-spacing: -0.015em;
-  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  font-weight: 420;
+  font-variation-settings: "SOFT" 30, "WONK" 0;
 }
 
 .nf-subhead {
   font-family: var(--font-display);
   font-size: var(--step-2);
   line-height: 1.12;
-  letter-spacing: -0.01em;
-  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-weight: 420;
+  font-variation-settings: "SOFT" 30, "WONK" 0;
 }
 
-/* Instrument Serif ships a single weight: never let a utility fake-bold it. */
 .font-display {
-  font-weight: 400 !important;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 30, "WONK" 0;
+  font-weight: 480;
 }
 
 .nf-lede {
   font-size: var(--step-0);
   line-height: 1.65;
   color: var(--nf-ink-muted);
-  max-width: 58ch;
-}
-
-/* The metadata scale: 11-13px, tracked, tabular, >=4.5:1. */
-/* Nav: keep the diagnostics page off phones, and never show a scrollbar
-   track in the bar itself (it still swipes on touch). */
-.nf-nav {
-  scrollbar-width: none;
-}
-.nf-nav::-webkit-scrollbar {
-  display: none;
-}
-/* ——— Nav as a keyboard: five white keys, one per destination ——— */
-.nf-keybed {
-  position: relative;
-  display: inline-flex;
-  align-items: stretch;
-  flex: 0 1 auto;
-  min-width: 0;
-  gap: 2px;
-  height: 46px;
-  padding: 3px;
-  border: 1px solid var(--nf-line-strong);
-  border-radius: 7px;
-  background: #05070d;
-  box-shadow:
-    inset 0 2px 0 rgba(95, 200, 220, 0.26),
-    0 1px 0 rgba(255, 255, 255, 0.04);
-}
-
-.nf-keybed-key {
-  position: relative;
-  display: inline-flex;
-  flex: 1 1 0;
-  align-items: flex-end;
-  justify-content: center;
-  min-width: 58px;
-  padding: 0 11px 7px;
-  border: 0;
-  border-bottom: 3px solid #aeb9c8;
-  border-radius: 0 0 4px 4px;
-  background: linear-gradient(180deg, #f4f7fc 0%, #e4e9f1 52%, #ccd5e1 100%);
-  color: #2b3546;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition:
-    transform 90ms cubic-bezier(0.16, 1, 0.3, 1),
-    background 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease;
-}
-
-/* Top bevel, so each key catches the light like ivory */
-.nf-keybed-key::before {
-  content: '';
-  position: absolute;
-  inset: 1px 2px auto;
-  height: 1px;
-  border-radius: 1px;
-  background: rgba(255, 255, 255, 0.85);
-}
-
-.nf-keybed-key:hover {
-  background: linear-gradient(180deg, #ffffff 0%, #eef2f8 52%, #d7dfe9 100%);
-}
-
-.nf-keybed-key.is-playing,
-.nf-keybed-key:active {
-  transform: translateY(2px);
-  border-bottom-width: 1px;
-}
-
-.nf-keybed-key.is-active {
-  background: linear-gradient(180deg, #eafdff 0%, #bdeef6 52%, #8edcea 100%);
-  border-bottom-color: var(--nf-accent);
-  color: #032029;
-  box-shadow: inset 0 -3px 10px -4px rgba(3, 50, 60, 0.5);
-}
-
-.nf-keybed-label {
-  position: relative;
-  pointer-events: none;
-}
-
-/* Decorative sharps: they never take a click, they just make it a keyboard */
-.nf-keybed-black {
-  position: absolute;
-  top: 3px;
-  z-index: 2;
-  width: 24px;
-  max-width: 21%;
-  height: 32%;
-  transform: translateX(-50%);
-  border-radius: 0 0 3px 3px;
-  background: linear-gradient(180deg, #1c2533 0%, #0a0f18 64%, #04070d 100%);
-  box-shadow:
-    0 3px 5px -2px rgba(0, 0, 0, 0.8),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  pointer-events: none;
-  display: none;
-}
-
-@media (min-width: 640px) {
-  .nf-keybed-black {
-    display: block;
-  }
-}
-
-/* Phones: same instrument, smaller keys, and it scrolls instead of overflowing */
-@media (max-width: 639px) {
-  .nf-keybed {
-    height: 38px;
-  }
-  .nf-keybed-key {
-    min-width: 46px;
-    padding: 0 8px 6px;
-    letter-spacing: 0.04em;
-  }
-}
-
-.nf-keybed .nf-nav-logs {
-  display: none;
-}
-@media (min-width: 640px) {
-  .nf-keybed .nf-nav-logs {
-    display: inline-flex;
-  }
+  max-width: 56ch;
 }
 
 .nf-label {
@@ -270,29 +155,27 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Section eyebrows: one look for every page, so they stop competing with body copy. */
 .nf-eyebrow {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--step--1);
   line-height: 1.2;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--nf-accent);
-  opacity: 0.85;
   font-variant-numeric: tabular-nums;
 }
 
-/* ——— Surfaces: opaque, hairline, no blur, no resting shadows ——— */
+/* ——— Surfaces: paper, hairline, no resting shadows ——— */
 .nf-card {
   background: var(--nf-surface);
   border: 1px solid var(--nf-line);
-  border-radius: 12px;
+  border-radius: 14px;
 }
 
 .nf-card-flat {
   background: var(--nf-bg-deep);
   border: 1px solid var(--nf-line);
-  border-radius: 12px;
+  border-radius: 14px;
 }
 
 .nf-divide {
@@ -301,7 +184,7 @@
 
 /* The one shadow token — elements that genuinely float. */
 .nf-floating {
-  box-shadow: 0 24px 64px -28px rgba(4, 6, 12, 0.9);
+  box-shadow: 0 28px 70px -30px rgba(27, 24, 19, 0.45);
 }
 
 /* ——— Controls ——— */
@@ -310,28 +193,35 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.7rem 1.15rem;
-  border-radius: 10px;
+  padding: 0.72rem 1.2rem;
+  border-radius: 9px;
   background: var(--nf-accent);
   color: var(--nf-accent-ink);
   font-size: var(--step--1);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.01em;
   white-space: nowrap;
-  transition: background-color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
 }
 
 .nf-btn:hover {
   background: var(--nf-accent-hover);
 }
 
+.nf-btn:active {
+  transform: translateY(1px);
+}
+
 .nf-btn:disabled {
-  background: var(--nf-surface-2);
+  background: var(--nf-line);
   color: var(--nf-ink-faint);
+  transform: none;
 }
 
 .nf-btn-lg {
-  padding: 0.85rem 1.6rem;
+  padding: 0.9rem 1.55rem;
   font-size: var(--step-0);
 }
 
@@ -340,8 +230,8 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.7rem 1.15rem;
-  border-radius: 10px;
+  padding: 0.72rem 1.1rem;
+  border-radius: 9px;
   border: 1px solid var(--nf-line-strong);
   color: var(--nf-ink);
   font-size: var(--step--1);
@@ -364,7 +254,7 @@
   padding: 0.5rem 0.8rem;
   border-radius: 8px;
   border: 1px solid var(--nf-line);
-  background: var(--nf-bg-deep);
+  background: var(--nf-surface);
   color: var(--nf-ink-muted);
   font-size: var(--step--1);
   font-weight: 500;
@@ -386,23 +276,94 @@
   color: var(--nf-ink);
 }
 
-/* ——— The playable stage ——— */
+/* Header link: plain words, one active mark. */
+.nf-header-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--nf-ink-muted);
+  transition: color 150ms ease;
+}
+
+.nf-header-link:hover {
+  color: var(--nf-ink);
+}
+
+.nf-header-link[aria-current="page"] {
+  color: var(--nf-ink);
+}
+
+.nf-header-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 4px;
+  height: 2px;
+  background: var(--nf-accent);
+}
+
+/* Secondary links leave the bar before they crowd it. */
+.nf-header-link.nf-compact,
+.nf-header-link.nf-wide {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .nf-header-link.nf-compact {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 768px) {
+  .nf-header-link.nf-wide {
+    display: inline-flex;
+  }
+}
+
+/* ——— The stage scope: every token inside flips to warm charcoal ——— */
+.nf-stage-scope {
+  --nf-bg: #15120e;
+  --nf-bg-deep: #100e0b;
+  --nf-surface: #1d1914;
+  --nf-surface-2: #282219;
+  --nf-line: #373027;
+  --nf-line-strong: #4e4436;
+  --nf-ink: #f6f1e7;
+  --nf-ink-muted: #b9af9e;
+  --nf-ink-faint: #988e7d;
+  --nf-accent: #e37c63;
+  --nf-accent-hover: #ee9179;
+  --nf-accent-ink: #1b0f0b;
+  --nf-accent-soft: rgba(227, 124, 99, 0.14);
+  --nf-left: #7fa6d4;
+  --nf-right: #67b596;
+  color: var(--nf-ink);
+}
+
+/* ——— Playable keys (home stage and visualizer share the look) ——— */
 .nf-key-white {
-  background: linear-gradient(180deg, #f4f6f9 0%, #e1e7ef 58%, #c8d1de 100%);
-  box-shadow: inset 0 -10px 14px -12px rgba(6, 8, 16, 0.55);
+  background: linear-gradient(180deg, #fffdf8 0%, #f4eee2 56%, #e4d9c5 100%);
+  box-shadow: inset 0 -10px 14px -12px rgba(27, 24, 19, 0.45);
 }
 
 .nf-key-white-on {
-  background: linear-gradient(180deg, #d3f0f6 0%, #6fd0e2 52%, #3fa6bb 100%);
+  background: linear-gradient(180deg, #fbe3da 0%, #e8a696 52%, #c96a55 100%);
 }
 
 .nf-key-black {
-  background: linear-gradient(180deg, #172032 0%, #0b1019 58%, #05070c 100%);
-  box-shadow: inset 0 -2px 0 rgba(146, 166, 190, 0.28);
+  background: linear-gradient(180deg, #332c23 0%, #1b1712 58%, #0e0b08 100%);
+  box-shadow: inset 0 -2px 0 rgba(246, 241, 231, 0.2);
 }
 
 .nf-key-black-on {
-  background: linear-gradient(180deg, #9fe2ee 0%, #3596ab 58%, #1c6272 100%);
+  background: linear-gradient(180deg, #f0a693 0%, #c8654f 58%, #8e3c2c 100%);
 }
 
 .nf-burst {
@@ -425,321 +386,29 @@
   }
 }
 
-.nf-rain-note {
-  position: absolute;
-  top: -160px;
-  border-radius: 3px;
-  animation-name: nf-fall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  will-change: transform;
-}
-
-@keyframes nf-fall {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(0, 115vh, 0);
-  }
-}
-
-/* One quiet wash, no blobs: the page's own hue, darker at the floor. */
+/* ——— Home stage: a dark piano bench under the hero ——— */
 .nf-stage {
   background:
-    linear-gradient(180deg, rgba(17, 23, 34, 0.9) 0%, rgba(8, 10, 17, 0.4) 45%, var(--nf-bg) 100%),
-    var(--nf-bg-deep);
+    linear-gradient(180deg, #1a1611 0%, #15120e 58%, #100e0b 100%);
 }
 
 .nf-grid-floor {
   background-image:
-    linear-gradient(rgba(162, 176, 194, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(162, 176, 194, 0.06) 1px, transparent 1px);
+    linear-gradient(rgba(246, 241, 231, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(246, 241, 231, 0.07) 1px, transparent 1px);
   background-size: 48px 48px;
-  mask-image: linear-gradient(to top, black, transparent 72%);
+  mask-image: linear-gradient(to top, black, transparent 78%);
 }
 
-/* ——————————————————————————————————————————————————————————
-   The console: a rack you load, a dial you turn, stamps that land,
-   and a crate you dig through. Each control has mass.
-   —————————————————————————————————————————————————————————— */
-
-.nf-rec {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--nf-accent);
-  box-shadow: 0 0 0 3px var(--nf-accent-soft);
-  animation: nf-rec 2.8s steps(1, end) infinite;
-}
-
-@keyframes nf-rec {
-  0%,
-  68% {
-    opacity: 1;
-  }
-  69%,
-  100% {
-    opacity: 0.16;
-  }
-}
-
-/* ——— Rack: cards with mass, stacked and slightly fanned ——— */
-.nf-rack-slot {
-  position: relative;
-  display: flex;
-  flex: 1 1 auto;
-  min-height: 46px;
-  align-items: center;
-  gap: 12px;
-  margin-top: -10px;
-  padding: 11px 14px 11px 12px;
-  border: 1px solid var(--nf-line);
-  border-radius: 10px;
-  background: var(--nf-surface);
-  transform: translateX(calc(var(--i, 0) * 4px)) rotate(calc(var(--i, 0) * 0.4deg));
-  transition:
-    transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 200ms ease,
-    background-color 200ms ease;
-}
-
-.nf-rack-slot:first-child {
-  margin-top: 0;
-}
-
-.nf-rack-slot[data-filled='true'] {
-  z-index: 5;
-  border-color: var(--nf-line-strong);
-  background: var(--nf-surface-2);
-  transform: translateX(0) rotate(0deg);
-}
-
-.nf-rack-slot:hover {
-  z-index: 6;
-  transform: translateX(calc(var(--i, 0) * 4px + 6px)) rotate(0deg);
-}
-
-.nf-rack-slot[data-filled='true']:hover {
-  transform: translateX(6px) rotate(0deg);
-}
-
-.nf-rack-spine {
-  flex: none;
-  width: 15px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  color: var(--nf-ink-faint);
-}
-
-.nf-rack-slot[data-filled='true'] .nf-rack-spine {
-  color: var(--nf-accent);
-}
-
-.nf-drop {
-  animation: nf-drop 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes nf-drop {
-  0% {
-    opacity: 0;
-    transform: translateY(-18px) rotate(-3deg);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) rotate(0deg);
-  }
-}
-
-/* ——— Dial: turns with a physical overshoot ——— */
-.nf-dial-needle {
-  transform-box: view-box;
-  transform-origin: 50% 50%;
-  transition: transform 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.nf-detent {
-  min-height: 40px;
-  padding: 6px 2px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--nf-ink-muted);
-  transition:
-    color 150ms ease,
-    background-color 150ms ease,
-    border-color 150ms ease;
-}
-
-.nf-detent:hover {
-  color: var(--nf-ink);
-}
-
-.nf-detent[aria-pressed='true'] {
-  border-color: var(--nf-line-strong);
-  background: var(--nf-surface);
-  color: var(--nf-ink);
-}
-
-/* ——— Stamps: dashed rings that land with weight ——— */
-.nf-stamp {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  min-height: 96px;
-  padding: 12px 6px;
-  border: 1px solid var(--nf-line);
-  border-radius: 12px;
-  background: var(--nf-surface);
-  transition:
-    border-color 200ms ease,
-    background-color 200ms ease,
-    transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.nf-stamp::after {
-  content: '';
-  position: absolute;
-  inset: 6px;
-  border: 1px dashed var(--nf-line-strong);
-  border-radius: 10px;
-  pointer-events: none;
-  transition: opacity 200ms ease;
-}
-
-.nf-stamp:hover {
-  border-color: var(--nf-line-strong);
-}
-
-.nf-stamp[aria-pressed='true'] {
-  border-color: var(--nf-accent);
-  background: var(--nf-accent-soft);
-  transform: rotate(-1deg) scale(1.01);
-  animation: nf-stamp-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.nf-stamp[aria-pressed='true']::after {
-  opacity: 0;
-}
-
-/* On a wide console the stamps sit two-up, so they read across, not down. */
-@media (min-width: 1024px) {
-  .nf-stamp {
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 10px;
-    padding: 12px 14px;
-    text-align: left;
-  }
-
-  .nf-stamp-count {
-    margin-left: auto;
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    line-height: 1;
-    color: var(--nf-ink);
-  }
-}
-
-@keyframes nf-stamp-in {
-  0% {
-    transform: rotate(0deg) scale(1);
-  }
-  38% {
-    transform: rotate(-2deg) scale(1.05);
-  }
-  100% {
-    transform: rotate(-1deg) scale(1.01);
-  }
-}
-
-/* ——— Crate: sleeves you dig through ——— */
-.nf-crate {
-  display: flex;
-  gap: 14px;
-  overflow-x: auto;
-  padding: 4px 2px 10px;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.nf-crate::-webkit-scrollbar {
-  display: none;
-}
-
-.nf-sleeve {
-  flex: 0 0 214px;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch; /* buttons default to centring their children */
-  transform: rotate(calc(var(--j, 0) * 0.7deg));
-  overflow: hidden;
-  scroll-snap-align: start;
-  text-align: left;
-  border: 1px solid var(--nf-line);
-  border-radius: 12px;
-  background: var(--nf-surface);
-  transition:
-    transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 200ms ease,
-    box-shadow 320ms ease;
-}
-
-.nf-sleeve:hover {
-  transform: translateY(-6px) rotate(0deg);
-  border-color: var(--nf-line-strong);
-  box-shadow: 0 26px 44px -32px rgba(0, 0, 0, 0.95);
-}
-
-.nf-sleeve[aria-pressed='true'] {
-  border-color: var(--nf-accent);
-}
-
-.nf-sleeve-art {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: 104px;
-  overflow: hidden;
-  border-bottom: 1px solid var(--nf-line);
-  background: var(--nf-bg-deep);
-  transition: background-color 200ms ease;
-}
-
-.nf-sleeve-grooves {
-  position: absolute;
-  inset: 0;
+/* A fine staff rule, used as a quiet section divider. */
+.nf-staff {
+  height: 22px;
   background-image: repeating-linear-gradient(
     to bottom,
-    rgba(162, 176, 194, 0.1) 0 1px,
-    transparent 1px 8px
+    var(--nf-line) 0 1px,
+    transparent 1px 5px
   );
-}
-
-.nf-sleeve-initial {
-  position: relative;
-  font-family: var(--font-display);
-  font-size: 3.6rem;
-  line-height: 1;
-  color: var(--nf-ink);
-  opacity: 0.16;
-}
-
-.nf-sleeve[aria-pressed='true'] .nf-sleeve-art {
-  background: var(--nf-accent-soft);
-}
-
-.nf-sleeve[aria-pressed='true'] .nf-sleeve-initial {
-  color: var(--nf-accent);
-  opacity: 0.4;
+  opacity: 0.55;
 }
 
 @keyframes nf-listen-pulse {
@@ -772,31 +441,23 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nf-rain-note,
   .nf-burst,
-  .nf-rec,
-  .nf-drop,
   .nf-listen-dot,
-  .nf-verdict,
-  .nf-stamp[aria-pressed='true'] {
+  .nf-verdict {
     animation: none !important;
   }
-  .nf-dial-needle,
-  .nf-sleeve,
-  .nf-rack-slot,
-  .nf-keybed-key,
-  .nf-stamp {
+  .nf-btn,
+  .nf-btn-quiet,
+  .nf-chip,
+  .nf-header-link {
     transition: none !important;
-  }
-  .nf-rain-note {
-    opacity: 0.08 !important;
   }
   * {
     scroll-behavior: auto !important;
   }
 }
 
-/* Custom range slider styling for speed control */
+/* Speed slider */
 input[type="range"].notefall-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -805,7 +466,7 @@ input[type="range"].notefall-slider {
 }
 
 input[type="range"].notefall-slider::-webkit-slider-runnable-track {
-  height: 4px;
+  height: 3px;
   border-radius: 9999px;
   background: var(--nf-line-strong);
 }
@@ -815,7 +476,7 @@ input[type="range"].notefall-slider::-webkit-slider-thumb {
   appearance: none;
   width: 14px;
   height: 14px;
-  margin-top: -5px;
+  margin-top: -5.5px;
   border-radius: 9999px;
   background: var(--nf-ink);
   border: 2px solid var(--nf-accent);
@@ -827,7 +488,7 @@ input[type="range"].notefall-slider:hover::-webkit-slider-thumb {
 }
 
 input[type="range"].notefall-slider::-moz-range-track {
-  height: 4px;
+  height: 3px;
   border-radius: 9999px;
   background: var(--nf-line-strong);
 }

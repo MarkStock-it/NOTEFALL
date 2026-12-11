@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertCircle, ArrowLeft, Gauge, Loader2, Play } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, Loader2, Play } from 'lucide-react';
 import { CachedPlaylist, CatalogSongMeta, PlaylistItem } from '../types/note';
 import { formatTime } from '../utils/music';
 
@@ -13,9 +13,9 @@ interface PlaylistViewProps {
 }
 
 const DIFFICULTY_STYLES: Record<string, string> = {
-  beginner: 'bg-emerald-500/15 text-emerald-200 border-emerald-400/40',
-  easy: 'bg-sky-500/15 text-sky-200 border-sky-400/40',
-  intermediate: 'bg-amber-500/15 text-amber-200 border-amber-400/40',
+  beginner: 'border-emerald-300 bg-emerald-50 text-emerald-900',
+  easy: 'border-sky-300 bg-sky-50 text-sky-900',
+  intermediate: 'border-amber-300 bg-amber-50 text-amber-900',
 };
 
 export const PlaylistView: React.FC<PlaylistViewProps> = ({
@@ -28,17 +28,17 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({
 }) => {
   if (!cachedPlaylist || cachedPlaylist.playlist.length === 0) {
     return (
-      <div className="flex flex-1 items-center justify-center p-6">
-        <div className="w-full max-w-md rounded-xl border border-[var(--nf-line)] bg-[var(--nf-surface)] p-8 text-center">
-          <p className="nf-eyebrow">No run yet</p>
-          <h2 className="nf-subhead mt-3 text-[var(--nf-ink)]">Nothing on the setlist</h2>
+      <div className="flex flex-1 items-center justify-center px-5 py-16">
+        <div className="w-full max-w-md rounded-2xl border border-[var(--nf-line)] bg-[var(--nf-surface)] p-8">
+          <p className="nf-eyebrow">No playlist yet</p>
+          <h2 className="nf-subhead mt-3 text-[var(--nf-ink)]">Nothing on the music stand</h2>
           <p className="mt-3 text-sm leading-relaxed text-[var(--nf-ink-muted)]">
-            Pick your level and the music you like on the home stage to build a five-track
-            learning run.
+            Tell NoteFall your level and the music you like. It will build five pieces,
+            easiest first.
           </p>
           <button type="button" onClick={onEditPreferences} className="nf-btn mt-6">
             <ArrowLeft className="h-4 w-4" />
-            <span>Build my run</span>
+            Build my playlist
           </button>
         </div>
       </div>
@@ -46,22 +46,39 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({
   }
 
   const catalogMap = new Map(catalog.map((s) => [s.id, s]));
+  const totalSeconds = cachedPlaylist.playlist.reduce((total, item) => {
+    const meta = catalogMap.get(item.songId);
+    return total + (meta?.durationSec ?? 0);
+  }, 0);
+  const moods = Array.from(
+    new Set(
+      cachedPlaylist.playlist
+        .map((item) => catalogMap.get(item.songId)?.mood)
+        .filter((mood): mood is string => Boolean(mood))
+    )
+  );
 
   return (
-    <div className="flex-1 overflow-y-auto py-6 sm:py-8">
-      <div className="mx-auto max-w-5xl space-y-4">
-        <header className="flex flex-col gap-4 border-b border-[var(--nf-line)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="w-full py-10 sm:py-14">
+        <header className="flex flex-col gap-5 border-b border-[var(--nf-line)] pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="nf-eyebrow">Your run · {cachedPlaylist.playlist.length} tracks</p>
+            <p className="nf-eyebrow">Your playlist</p>
             <h1 className="nf-title mt-3 text-[var(--nf-ink)]">
-              Easiest first, <em className="italic text-[var(--nf-accent)]">hardest last</em>
+              Five pieces, easiest first.
             </h1>
-            <p className="mt-2 text-sm text-[var(--nf-ink-muted)]">
-              Tuned for{' '}
-              <span className="font-medium capitalize text-[var(--nf-accent)]">
-                {cachedPlaylist.level}
-              </span>{' '}
-              practice. Pick a track to drop into the falling-notes stage.
+            <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--nf-ink-muted)]">
+              <span className="capitalize">{cachedPlaylist.level}</span>
+              <span aria-hidden="true">·</span>
+              <span>{moods.length ? moods.join(', ') : 'any mood'}</span>
+              <span aria-hidden="true">·</span>
+              <span className="nf-num">{cachedPlaylist.playlist.length} tracks</span>
+              {totalSeconds > 0 && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="nf-num">≈ {Math.round(totalSeconds / 60)} min</span>
+                </>
+              )}
             </p>
           </div>
 
@@ -71,16 +88,16 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({
             className="nf-btn-quiet shrink-0 self-start sm:self-auto"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>New run</span>
+            New playlist
           </button>
         </header>
 
         {cachedPlaylist.fallback && cachedPlaylist.notice && (
           <div
             role="status"
-            className="flex items-center gap-2.5 rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-2.5 text-xs text-amber-100 sm:text-sm"
+            className="mt-5 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900"
           >
-            <AlertCircle className="h-4 w-4 shrink-0 text-amber-300" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
             <span>{cachedPlaylist.notice}</span>
           </div>
         )}
@@ -88,103 +105,105 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({
         {loadError && (
           <div
             role="alert"
-            className="flex items-center gap-2.5 rounded-lg border border-red-800/80 bg-red-950/50 px-4 py-2.5 text-xs text-red-200 sm:text-sm"
+            className="mt-5 flex items-center gap-2.5 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
           >
-            <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
+            <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{loadError}</span>
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <ol className="mt-6">
           {cachedPlaylist.playlist.map((item, idx) => {
             const meta = catalogMap.get(item.songId);
             const difficulty = meta?.difficulty ?? 'beginner';
             const badgeStyle =
               DIFFICULTY_STYLES[difficulty] ??
-              'bg-[var(--nf-surface-2)] text-[var(--nf-ink-muted)] border-[var(--nf-line-strong)]';
+              'border-[var(--nf-line-strong)] bg-[var(--nf-surface)] text-[var(--nf-ink-muted)]';
             const isLoading = loadingSongId === item.songId;
-            const isLead = idx === 0;
-
-            const head = (
-              <div className="min-w-0 pr-16">
-                <p className="nf-label">
-                  Track {String(idx + 1).padStart(2, '0')}
-                  {meta ? ` · ${meta.mood} · ${formatTime(meta.durationSec, false)}` : ''}
-                </p>
-                <h2 className="mt-2 truncate font-display text-[1.35rem] leading-tight text-[var(--nf-ink)] transition-colors group-hover:text-[var(--nf-accent)]">
-                  {meta?.title ?? item.songId}
-                </h2>
-                <p className="mt-1 truncate text-xs text-[var(--nf-ink-muted)]">
-                  {meta?.composer ?? 'Public Domain'}
-                </p>
-              </div>
-            );
-
-            const reason = (
-              <p className="mt-3 text-sm leading-relaxed text-[var(--nf-ink-muted)] md:mt-0 md:max-w-[48ch]">
-                {item.reason}
-              </p>
-            );
-
-            const footer = (
-              <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--nf-line)] pt-3 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-[var(--nf-ink-muted)]">
-                  <Gauge className="h-3.5 w-3.5 text-[var(--nf-accent)]" />
-                  <span>Start at {item.startSpeed.toFixed(2)}x</span>
-                </span>
-
-                <span className="inline-flex items-center gap-2 font-medium text-[var(--nf-accent)]">
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      <span>Loading…</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--nf-accent)] bg-[var(--nf-accent-soft)]">
-                        <Play className="h-3 w-3 fill-current" />
-                      </span>
-                      <span>Practice</span>
-                    </>
-                  )}
-                </span>
-              </div>
-            );
 
             return (
-              <button
-                key={item.songId}
-                type="button"
-                disabled={Boolean(loadingSongId)}
-                onClick={() => onSelectSong(item, idx)}
-                className={`group relative rounded-xl border border-[var(--nf-line)] bg-[var(--nf-surface)] p-4 text-left transition-colors hover:border-[var(--nf-line-strong)] hover:bg-[var(--nf-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nf-accent)] disabled:opacity-70 sm:p-5 ${
-                  isLead ? 'md:col-span-2' : ''
-                }`}
-              >
-                <span
-                  className={`absolute right-4 top-4 shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium capitalize sm:right-5 sm:top-5 ${badgeStyle}`}
+              <li key={item.songId}>
+                <button
+                  type="button"
+                  disabled={Boolean(loadingSongId)}
+                  onClick={() => onSelectSong(item, idx)}
+                  className="group grid w-full grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-[var(--nf-line)] py-6 text-left transition-colors hover:bg-[var(--nf-surface)] disabled:opacity-60 sm:grid-cols-[3.25rem_minmax(0,1fr)_9rem] sm:gap-x-6 sm:px-2"
                 >
-                  {difficulty}
-                </span>
+                  <span className="font-display text-3xl leading-none text-[var(--nf-ink-faint)] transition-colors group-hover:text-[var(--nf-accent)] sm:text-4xl">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
 
-                {isLead ? (
-                  <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:items-start md:gap-10">
-                    <div className="min-w-0">
-                      {head}
-                      {footer}
-                    </div>
-                    <div className="md:self-center">{reason}</div>
-                  </div>
-                ) : (
-                  <div className="min-w-0">
-                    {head}
-                    {reason}
-                    {footer}
-                  </div>
-                )}
-              </button>
+                  <span className="min-w-0">
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="font-display text-2xl leading-tight text-[var(--nf-ink)] transition-colors group-hover:text-[var(--nf-accent)]">
+                        {meta?.title ?? item.songId}
+                      </span>
+                      {idx === 0 && (
+                        <span className="rounded-full bg-[var(--nf-accent)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--nf-accent-ink)]">
+                          Start here
+                        </span>
+                      )}
+                    </span>
+
+                    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--nf-ink-muted)]">
+                      <span>{meta?.composer ?? 'Public domain'}</span>
+                      {meta && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="capitalize">{meta.mood}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="nf-num font-mono">
+                            {formatTime(meta.durationSec, false)}
+                          </span>
+                        </>
+                      )}
+                      <span aria-hidden="true">·</span>
+                      <span className="nf-num font-mono">
+                        start at {item.startSpeed.toFixed(2)}×
+                      </span>
+                    </span>
+
+                    <span className="mt-3 block max-w-[64ch] text-sm leading-relaxed text-[var(--nf-ink-muted)]">
+                      {item.reason}
+                    </span>
+
+                    <span className="mt-3 flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${badgeStyle}`}
+                      >
+                        {difficulty}
+                      </span>
+                    </span>
+                  </span>
+
+                  <span className="col-span-2 flex items-center justify-start sm:col-span-1 sm:justify-end">
+                    <span className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--nf-line-strong)] px-4 text-sm font-semibold text-[var(--nf-ink)] transition-colors group-hover:border-[var(--nf-accent)] group-hover:bg-[var(--nf-accent)] group-hover:text-[var(--nf-accent-ink)]">
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          Loading…
+                        </>
+                      ) : (
+                        <>
+                          <Play className="h-3.5 w-3.5" fill="currentColor" />
+                          Practice
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </>
+                      )}
+                    </span>
+                  </span>
+                </button>
+              </li>
             );
           })}
+        </ol>
+
+        <div className="border-t border-[var(--nf-line)] pt-5">
+          <p className="text-sm leading-relaxed text-[var(--nf-ink-muted)]">
+            Start with track 1. When a bar feels easy at{' '}
+            <span className="nf-num font-mono text-[var(--nf-ink)]">0.75×</span>, use the loop
+            controls on the player and raise the speed one step.
+          </p>
         </div>
       </div>
     </div>

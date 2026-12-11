@@ -154,7 +154,7 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
       aria-labelledby="upload-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs"
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--nf-line)] bg-[var(--nf-surface)] shadow-[0_50px_120px_-40px_rgba(56,189,248,0.55)] ring-1 ring-white/5">
+      <div className="nf-floating w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--nf-line)] bg-[var(--nf-surface)]">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[var(--nf-line)] bg-[var(--nf-surface)] px-5 py-4">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -186,7 +186,7 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
                 <span
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-medium ${
                     gpuInfo.hasWebGpu
-                      ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-800/70'
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
                       : 'bg-[var(--nf-surface-2)] text-[var(--nf-ink-muted)] border border-[var(--nf-line-strong)]'
                   }`}
                 >
@@ -298,7 +298,7 @@ export const UploadAudioModal: React.FC<UploadAudioModalProps> = ({
                 ? 'border-[var(--nf-line-strong)] bg-[var(--nf-bg-deep)]/50 cursor-default'
                 : isDragging
                 ? 'border-blue-400 bg-blue-500/10 cursor-pointer'
-                : 'border-[var(--nf-line-strong)] hover:border-slate-500 bg-[var(--nf-bg)] cursor-pointer'
+                : 'border-[var(--nf-line-strong)] hover:border-[var(--nf-ink-faint)] bg-[var(--nf-bg)] cursor-pointer'
             }`}
           >
             <input

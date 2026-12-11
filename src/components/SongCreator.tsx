@@ -435,6 +435,17 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
 
   return (
     <div className="flex flex-col flex-1 gap-4 min-h-0">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--nf-line)] pb-4">
+        <div>
+          <p className="nf-eyebrow">Song creator</p>
+          <h1 className="nf-title mt-2 text-[var(--nf-ink)]">Write a bar. Hear it back.</h1>
+        </div>
+        <p className="max-w-[42ch] text-sm leading-relaxed text-[var(--nf-ink-muted)]">
+          Click the grid to place a note. Drag its edge to hold it longer. Upload a
+          recording, and NoteFall will write the notes for you.
+        </p>
+      </header>
+
       {/* Creator Toolbar */}
       <section className="bg-[var(--nf-surface)] border border-[var(--nf-line)] rounded-xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -446,7 +457,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
               onChange={(e) => onTitleChange(e.target.value)}
               placeholder="Song title..."
               aria-label="Song title"
-              className="px-3 py-1.5 rounded-lg bg-[var(--nf-bg)] border border-[var(--nf-line-strong)] text-sm font-medium text-[var(--nf-ink)] placeholder:text-[var(--nf-ink-muted)] focus:outline-none focus:border-blue-500 w-44 sm:w-52"
+              className="px-3 py-1.5 rounded-lg bg-[var(--nf-bg)] border border-[var(--nf-line-strong)] text-sm font-medium text-[var(--nf-ink)] placeholder:text-[var(--nf-ink-muted)] focus:outline-none focus:border-[var(--nf-accent)] w-44 sm:w-52"
             />
 
             <div className="flex items-center gap-2 text-xs text-[var(--nf-ink-muted)]">
@@ -462,7 +473,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                 onChange={(e) =>
                   onBpmChange(Math.min(200, Math.max(50, Number(e.target.value) || 110)))
                 }
-                className="w-16 px-2 py-1.5 rounded-lg bg-[var(--nf-bg)] border border-[var(--nf-line-strong)] font-mono text-xs text-[var(--nf-ink)] tabular-nums focus:outline-none focus:border-blue-500"
+                className="w-16 px-2 py-1.5 rounded-lg bg-[var(--nf-bg)] border border-[var(--nf-line-strong)] font-mono text-xs text-[var(--nf-ink)] tabular-nums focus:outline-none focus:border-[var(--nf-accent)]"
               />
             </div>
 
@@ -495,7 +506,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
             <button
               type="button"
               onClick={() => setIsImportModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[var(--nf-ink)] text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Upload Video / Audio</span>
@@ -603,7 +614,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                     onClick={() => setDefaultLengthBeats(opt.value)}
                     className={`px-2 py-1 rounded-md font-mono transition-colors ${
                       defaultLengthBeats === opt.value
-                        ? 'bg-emerald-600 text-[var(--nf-ink)] font-semibold'
+                        ? 'bg-emerald-700 text-white font-semibold'
                         : 'text-[var(--nf-ink-muted)] hover:text-[var(--nf-ink)]'
                     }`}
                   >
@@ -621,15 +632,15 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
         </div>
 
         {importBanner && (
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-200 bg-emerald-950/50 border border-emerald-700/70 rounded-lg px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-900 bg-emerald-50 border border-emerald-300 rounded-lg px-3.5 py-2.5">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
               <span>{importBanner}</span>
             </div>
             <button
               type="button"
               onClick={handleExportToPlayer}
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-[var(--nf-ink)] font-semibold whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white font-semibold whitespace-nowrap shrink-0"
             >
               <span>Play in Visualizer</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -638,7 +649,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
         )}
 
         {errorMsg && (
-          <div className="text-xs text-red-300 bg-red-950/60 border border-red-800/80 rounded-lg px-3 py-2">
+          <div className="text-xs text-red-800 bg-red-50 border border-red-300 rounded-lg px-3 py-2">
             {errorMsg}
           </div>
         )}
@@ -647,7 +658,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
       {/* Piano Roll Editor (Full 88-key range A0-C8) */}
       <div
         ref={scrollContainerRef}
-        className="flex-1 min-h-[340px] bg-[var(--nf-bg)] border border-[var(--nf-line)] rounded-xl overflow-auto relative select-none"
+        className="flex-1 min-h-[340px] w-fit max-w-full self-start bg-[var(--nf-bg)] border border-[var(--nf-line)] rounded-xl overflow-auto relative select-none"
       >
         <div
           className="relative"
@@ -708,7 +719,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                     black
                       ? 'bg-[var(--nf-bg-deep)] hover:bg-[var(--nf-surface-2)] text-[var(--nf-ink-muted)] border-[var(--nf-line)]'
                       : isMiddleC
-                      ? 'bg-emerald-950/70 hover:bg-emerald-900/70 text-emerald-200 font-semibold border-emerald-800/60'
+                      ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-semibold border-emerald-300'
                       : isC
                       ? 'bg-[var(--nf-surface-2)]/70 hover:bg-[var(--nf-line)] text-[var(--nf-accent)] font-semibold border-[var(--nf-line-strong)]'
                       : 'bg-[var(--nf-surface-2)] hover:bg-[var(--nf-line)] text-[var(--nf-ink-muted)] border-[var(--nf-line)]'
@@ -716,7 +727,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                   style={{ height: `${ROW_HEIGHT}px` }}
                 >
                   <span>{midiToNoteName(midi)}</span>
-                  {isMiddleC && <span className="text-[11px] text-emerald-400 font-sans">Mid</span>}
+                  {isMiddleC && <span className="text-[11px] text-emerald-700 font-sans">Mid</span>}
                 </button>
               );
             })}
@@ -743,7 +754,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                   key={midi}
                   className={`absolute left-0 right-0 border-b ${
                     isMiddleC
-                      ? 'bg-emerald-950/20 border-emerald-800/40'
+                      ? 'bg-emerald-50 border-emerald-300'
                       : black
                       ? 'bg-[var(--nf-bg-deep)] border-[var(--nf-line)]'
                       : 'bg-[var(--nf-surface)] border-[var(--nf-line)]'
@@ -758,9 +769,9 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
               className="absolute inset-0 pointer-events-none"
               style={{
                 backgroundImage: [
-                  `repeating-linear-gradient(to right, rgba(71, 85, 105, 0.7) 0, rgba(71, 85, 105, 0.7) 1px, transparent 1px, transparent ${BEAT_WIDTH * 4}px)`,
-                  `repeating-linear-gradient(to right, rgba(30, 41, 59, 0.9) 0, rgba(30, 41, 59, 0.9) 1px, transparent 1px, transparent ${BEAT_WIDTH}px)`,
-                  `repeating-linear-gradient(to right, rgba(30, 41, 59, 0.38) 0, rgba(30, 41, 59, 0.38) 1px, transparent 1px, transparent ${BEAT_WIDTH * snapBeats}px)`,
+                  `repeating-linear-gradient(to right, rgba(27, 24, 19, 0.38) 0, rgba(27, 24, 19, 0.38) 1px, transparent 1px, transparent ${BEAT_WIDTH * 4}px)`,
+                  `repeating-linear-gradient(to right, rgba(27, 24, 19, 0.16) 0, rgba(27, 24, 19, 0.16) 1px, transparent 1px, transparent ${BEAT_WIDTH}px)`,
+                  `repeating-linear-gradient(to right, rgba(27, 24, 19, 0.07) 0, rgba(27, 24, 19, 0.07) 1px, transparent 1px, transparent ${BEAT_WIDTH * snapBeats}px)`,
                 ].join(', '),
               }}
             />
@@ -798,7 +809,7 @@ export const SongCreator: React.FC<SongCreatorProps> = ({
                     }}
                     onClick={(e) => e.stopPropagation()}
                     title="Drag to resize note duration"
-                    className="w-2 h-full cursor-ew-resize rounded-r-sm bg-black/25 hover:bg-white/40 shrink-0"
+                    className="w-2 h-full cursor-ew-resize rounded-r-sm bg-black/20 hover:bg-[var(--nf-accent)]/50 shrink-0"
                   />
                 </div>
               );

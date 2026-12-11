@@ -271,8 +271,8 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
 
       <section
         aria-label="Live scoring from your microphone"
-      className={`pointer-events-auto w-fit max-w-full overflow-hidden rounded-xl border bg-[#05070d]/90 backdrop-blur-md transition-colors ${
-        listening ? 'border-[var(--nf-accent)]/40' : 'border-white/10'
+      className={`pointer-events-auto w-fit max-w-full overflow-hidden rounded-xl border bg-[var(--nf-surface)] transition-colors ${
+        listening ? 'border-[var(--nf-accent)]/40' : 'border-[var(--nf-stage-line)]'
       }`}
     >
       {/* What the mic is doing, what it hears, what comes next */}
@@ -285,7 +285,7 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
           className={`inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-[11px] font-semibold whitespace-nowrap transition-colors ${
             listening
               ? 'border-[var(--nf-accent)]/60 bg-[var(--nf-accent-soft)] text-[var(--nf-accent)]'
-              : 'border-white/15 text-[var(--nf-ink)] hover:bg-white/10'
+              : 'border-[var(--nf-stage-line)] text-[var(--nf-ink)] hover:bg-[var(--nf-surface-2)]'
           }`}
         >
           {listening ? <Mic className="h-3 w-3" /> : <MicOff className="h-3 w-3" />}
@@ -316,8 +316,8 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
             {formatHeardNotes(frame.notes)}
           </span>
           <div className="flex flex-col gap-1" aria-hidden="true">
-            <div className="relative h-1 w-14 overflow-hidden rounded-full border border-white/10 bg-black/50">
-              <span className="absolute bottom-0 left-1/2 top-0 w-px bg-white/20" />
+            <div className="relative h-1 w-14 overflow-hidden rounded-full border border-[var(--nf-stage-line)] bg-[var(--nf-bg)]">
+              <span className="absolute bottom-0 left-1/2 top-0 w-px bg-[var(--nf-line-strong)]" />
               {frame.midi !== null && (
                 <span
                   className="absolute bottom-0 top-0 w-1 -translate-x-1/2 rounded-full bg-[var(--nf-accent)] transition-[left] duration-100"
@@ -325,7 +325,7 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
                 />
               )}
             </div>
-            <div className="h-1 w-14 overflow-hidden rounded-full border border-white/10 bg-black/50">
+            <div className="h-1 w-14 overflow-hidden rounded-full border border-[var(--nf-stage-line)] bg-[var(--nf-bg)]">
               <span
                 className="block h-full rounded-full bg-[var(--nf-ink-faint)] transition-[width] duration-100"
                 style={{ width: `${level * 100}%` }}
@@ -361,7 +361,7 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
       </div>
 
       {/* Score, on its own line so nothing is squeezed */}
-      <div className="flex items-center gap-4 border-t border-white/10 px-2.5 py-1.5">
+      <div className="flex items-center gap-4 border-t border-[var(--nf-stage-line)] px-2.5 py-1.5">
         <Metric label="Hit" value={`${score.hits}/${score.judged}`} />
         <Metric label="Acc" value={`${score.accuracy}%`} accent={score.judged > 0} />
         <Metric label="Streak" value={`${score.streak}`} />
@@ -371,7 +371,7 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
           onClick={handleRecalibrate}
           disabled={!listening}
           title="Re-measure your piano's tuning"
-          className="ml-auto inline-flex h-6 items-center gap-1 rounded-md border border-white/10 px-1.5 text-[var(--nf-ink-muted)] transition-colors hover:bg-white/10 hover:text-[var(--nf-ink)] disabled:opacity-40"
+          className="ml-auto inline-flex h-6 items-center gap-1 rounded-md border border-[var(--nf-stage-line)] px-1.5 text-[var(--nf-ink-muted)] transition-colors hover:bg-[var(--nf-surface-2)] hover:text-[var(--nf-ink)] disabled:opacity-40"
         >
           <SlidersHorizontal className="h-3 w-3" />
           <span className="font-mono text-[9px] uppercase tracking-[0.08em]">
@@ -385,7 +385,7 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
           disabled={score.judged === 0}
           title="Reset this take"
           aria-label="Reset score"
-          className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-white/10 text-[var(--nf-ink-muted)] transition-colors hover:bg-white/10 hover:text-[var(--nf-ink)] disabled:opacity-40"
+          className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-[var(--nf-stage-line)] text-[var(--nf-ink-muted)] transition-colors hover:bg-[var(--nf-surface-2)] hover:text-[var(--nf-ink)] disabled:opacity-40"
         >
           <RotateCcw className="h-3 w-3" />
         </button>
@@ -394,7 +394,7 @@ export const ListenPractice: React.FC<ListenPracticeProps> = ({ song, clockRef, 
       {error && (
         <p
           role="alert"
-          className="border-t border-white/10 px-2.5 py-1.5 text-[10px] leading-snug text-red-300"
+          className="border-t border-[var(--nf-stage-line)] px-2.5 py-1.5 text-[10px] leading-snug text-red-300"
         >
           {error}
         </p>

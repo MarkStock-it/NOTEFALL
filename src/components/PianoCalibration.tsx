@@ -138,13 +138,13 @@ export const PianoCalibration: React.FC<PianoCalibrationProps> = ({
       aria-labelledby="nf-calibration-title"
     >
       <div className="nf-card nf-floating w-full max-w-md overflow-hidden">
-        <header className="flex items-start justify-between gap-4 border-b border-white/10 px-5 py-4">
+        <header className="flex items-start justify-between gap-4 border-b border-[var(--nf-stage-line)] px-5 py-4">
           <div>
             <p className="nf-eyebrow">Mic calibration</p>
             <h2
               id="nf-calibration-title"
               className="mt-1.5 text-lg text-[var(--nf-ink)]"
-              style={{ fontFamily: 'var(--font-serif)' }}
+              style={{ fontFamily: 'var(--font-display)' }}
             >
               {measuring ? `Play ${target.name}` : 'Match your piano'}
             </h2>
@@ -153,7 +153,7 @@ export const PianoCalibration: React.FC<PianoCalibrationProps> = ({
             type="button"
             onClick={onCancel}
             aria-label="Close calibration"
-            className="-mr-1 -mt-1 inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--nf-ink-muted)] transition-colors hover:bg-white/10 hover:text-[var(--nf-ink)]"
+            className="-mr-1 -mt-1 inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--nf-ink-muted)] transition-colors hover:bg-[var(--nf-surface-2)] hover:text-[var(--nf-ink)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -177,8 +177,8 @@ export const PianoCalibration: React.FC<PianoCalibrationProps> = ({
                       reading
                         ? 'border-[var(--nf-accent)]/50 bg-[var(--nf-accent-soft)] text-[var(--nf-accent)]'
                         : current
-                          ? 'border-white/25 text-[var(--nf-ink)]'
-                          : 'border-white/10 text-[var(--nf-ink-faint)]'
+                          ? 'border-[var(--nf-line-strong)] text-[var(--nf-ink)]'
+                          : 'border-[var(--nf-stage-line)] text-[var(--nf-ink-faint)]'
                     }`}
                   >
                     {reading ? <Check className="h-3 w-3" /> : null}
@@ -210,8 +210,8 @@ export const PianoCalibration: React.FC<PianoCalibrationProps> = ({
             </div>
 
             <div className="mt-3" aria-hidden="true">
-              <div className="relative h-1.5 overflow-hidden rounded-full border border-white/10 bg-black/50">
-                <span className="absolute inset-y-0 left-1/2 w-px bg-white/25" />
+              <div className="relative h-1.5 overflow-hidden rounded-full border border-[var(--nf-stage-line)] bg-[var(--nf-bg)]">
+                <span className="absolute inset-y-0 left-1/2 w-px bg-[var(--nf-line-strong)]" />
                 {frame.midi !== null && (
                   <span
                     className="absolute inset-y-0 w-1 -translate-x-1/2 rounded-full bg-[var(--nf-accent)] transition-[left] duration-100"
@@ -219,7 +219,7 @@ export const PianoCalibration: React.FC<PianoCalibrationProps> = ({
                   />
                 )}
               </div>
-              <div className="mt-2 h-1 overflow-hidden rounded-full border border-white/10 bg-black/50">
+              <div className="mt-2 h-1 overflow-hidden rounded-full border border-[var(--nf-stage-line)] bg-[var(--nf-bg)]">
                 <span
                   className="block h-full rounded-full bg-[var(--nf-ink-faint)] transition-[width] duration-100"
                   style={{ width: `${level * 100}%` }}
@@ -256,7 +256,7 @@ export const PianoCalibration: React.FC<PianoCalibrationProps> = ({
           </div>
         )}
 
-        <footer className="flex items-center gap-2 border-t border-white/10 px-5 py-3">
+        <footer className="flex items-center gap-2 border-t border-[var(--nf-stage-line)] px-5 py-3">
           {measuring ? (
             <>
               <button
@@ -297,7 +297,7 @@ export const PianoCalibration: React.FC<PianoCalibrationProps> = ({
         </footer>
 
         {done && !finishedRef.current && (
-          <p className="border-t border-white/10 px-5 py-2 text-[11px] text-[var(--nf-ink-muted)]">
+          <p className="border-t border-[var(--nf-stage-line)] px-5 py-2 text-[11px] text-[var(--nf-ink-muted)]">
             All three Cs measured.
           </p>
         )}

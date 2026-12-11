@@ -1,9 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   Check,
-  ChevronLeft,
-  ChevronRight,
+  ChevronDown,
   CloudRain,
   Loader2,
   Moon,
@@ -12,9 +11,10 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { CachedPlaylist, CatalogSongMeta, SkillLevel } from '../types/note';
 import { formatTime } from '../utils/music';
-import { NoteRain, PianoStage } from './PianoStage';
+import { PianoStage } from './PianoStage';
 
 interface TasteHomeScreenProps {
   catalog: CatalogSongMeta[];
@@ -34,38 +34,24 @@ interface TasteHomeScreenProps {
 const SKILL_LEVELS: Array<{
   value: SkillLevel;
   label: string;
-  short: string;
   summary: string;
-  hands: string;
-  numeral: string;
 }> = [
   {
     value: 'beginner',
-    label: 'Day one',
-    short: 'Day 1',
-    summary: 'New to piano, or still learning to read notes.',
-    hands: 'one hand',
-    numeral: 'I',
+    label: 'First steps',
+    summary: 'New to piano, or still learning to read notes. One hand at a time.',
   },
   {
     value: 'some experience',
-    label: 'Played a little',
-    short: 'A little',
-    summary: 'A few chords, and simple melodies by ear.',
-    hands: 'hands take turns',
-    numeral: 'II',
+    label: 'Some experience',
+    summary: 'A few chords and simple melodies by ear. Hands take turns.',
   },
   {
     value: 'intermediate',
     label: 'Both hands',
-    short: 'Both',
     summary: 'Comfortable playing hands together at tempo.',
-    hands: 'both, together',
-    numeral: 'III',
   },
 ];
-
-const NEEDLE_ANGLE = [-52, 0, 52];
 
 const MOOD_OPTIONS = [
   { value: 'calm', label: 'Calm', Icon: Moon },
@@ -91,27 +77,8 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
   const [likedSongIds, setLikedSongIds] = useState<string[]>(
     cachedPlaylist?.likedSongIds ?? []
   );
-
-  const [playedKeys, setPlayedKeys] = useState(0);
-  const lastNoteAt = useRef(0);
-  const [combo, setCombo] = useState(0);
-  const comboTimer = useRef<number | null>(null);
-  const crateRef = useRef<HTMLDivElement | null>(null);
-
-  const handleNotePlayed = useCallback(() => {
-    setPlayedKeys((count) => count + 1);
-    const now = Date.now();
-    setCombo((current) => (now - lastNoteAt.current < 1100 ? current + 1 : 1));
-    lastNoteAt.current = now;
-    if (comboTimer.current) window.clearTimeout(comboTimer.current);
-    comboTimer.current = window.setTimeout(() => setCombo(0), 2400);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (comboTimer.current) window.clearTimeout(comboTimer.current);
-    };
-  }, []);
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   const toggleMood = (mood: string) => {
     setLikedMoods((prev) =>
@@ -131,18 +98,10 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
   };
 
   const scrollToSetup = () => {
-    document.getElementById('start-run')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('build')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const scrollCrate = (direction: 1 | -1) => {
-    crateRef.current?.scrollBy({ left: direction * 460, behavior: 'smooth' });
-  };
-
-  const levelIndex = Math.max(
-    0,
-    SKILL_LEVELS.findIndex((option) => option.value === level)
-  );
-  const levelMeta = SKILL_LEVELS[levelIndex] ?? SKILL_LEVELS[0];
+  const levelMeta = SKILL_LEVELS.find((option) => option.value === level) ?? SKILL_LEVELS[0];
 
   const pickedSongs = likedSongIds
     .map((id) => catalog.find((song) => song.id === id))
@@ -156,438 +115,413 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
     (mood) => mood.label
   );
 
-  const turnDial = () => setLevel(SKILL_LEVELS[(levelIndex + 1) % SKILL_LEVELS.length].value);
-
-  const slots = Array.from({ length: RUN_SLOTS }, (_, index) => pickedSongs[index] ?? null);
+  const reveal = reduceMotion
+    ? {
+        initial: { opacity: 1 },
+        animate: { opacity: 1 },
+        exit: { opacity: 0 },
+      }
+    : {
+        initial: { height: 0, opacity: 0 },
+        animate: { height: 'auto', opacity: 1 },
+        exit: { height: 0, opacity: 0 },
+      };
 
   return (
-    <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0">
-      {/* ——— The stage: a real keyboard you can play ——— */}
-      <section className="nf-stage relative -mx-4 -mt-4 overflow-hidden border-b border-[var(--nf-line)] sm:-mx-6">
-        <NoteRain />
-        <div
-          className="nf-grid-floor pointer-events-none absolute inset-x-0 bottom-0 h-64"
-          aria-hidden="true"
-        />
-
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-[176px] pt-10 sm:px-6 sm:pb-[214px] sm:pt-14">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10">
+    <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+      {/* ——— Hero: the promise, then a piano you can try ——— */}
+      <section className="relative">
+        <div className="px-6 pb-10 pt-8 sm:px-10 sm:pb-14 sm:pt-12 lg:px-14">
+          <div className="grid gap-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-20 xl:gap-28">
             <div>
-              <p className="nf-label">Free piano studio · SDG 4 &amp; 10</p>
+              <p className="nf-eyebrow">Free piano studio · SDG 4 &amp; 10</p>
 
-              <h1 className="nf-display mt-4 max-w-[22ch] text-[var(--nf-ink)]">
-                Practice that sounds
-                <br />
-                like progress.
+              <h1 className="nf-display mt-5 max-w-[15ch] text-[var(--nf-ink)]">
+                Play the songs you love, one bar at a time.
               </h1>
 
-              <p className="nf-lede mt-5">
-                Five pieces chosen for your level, falling in time with a piano you can play
-                yourself. Tap a key below — the sound is a real sampled grand.
+              <p className="nf-lede mt-6 max-w-[54ch]">
+                NoteFall builds a five-piece playlist for your level, then shows every note
+                falling onto a piano you can play. Slow it down. Loop a bar. Learn it.
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <button type="button" onClick={scrollToSetup} className="nf-btn nf-btn-lg">
                   <Play className="h-3.5 w-3.5" fill="currentColor" />
-                  Build my run
+                  Build my playlist
                 </button>
 
                 {cachedPlaylist ? (
                   <button
                     type="button"
                     onClick={onOpenSavedPlaylist}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--nf-ink-muted)] underline-offset-4 transition-colors hover:text-[var(--nf-ink)] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--nf-ink)] underline decoration-[var(--nf-line-strong)] underline-offset-4 transition-colors hover:decoration-[var(--nf-accent)]"
                   >
-                    Resume saved playlist
+                    Resume last playlist
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 ) : (
-                  <span className="text-sm text-[var(--nf-ink-muted)]">No account, no cost.</span>
+                  <span className="text-sm text-[var(--nf-ink-muted)]">
+                    No account. No cost.
+                  </span>
                 )}
               </div>
             </div>
 
-            {/* Live readout — a hairline column, not a second card */}
-            <div className="lg:flex lg:flex-col lg:justify-end lg:self-stretch lg:border-l lg:border-[var(--nf-line)] lg:pl-6">
-              <p className="nf-label hidden lg:block">This session</p>
+            <div id="how" className="scroll-mt-24">
+              <p className="nf-label">How it works</p>
+              <ol className="mt-5 space-y-5">
+                {[
+                  ['Set your level and mood', 'Three questions, one minute.'],
+                  ['Get five pieces', 'Ordered from easiest to hardest.'],
+                  ['Play along', 'Slow the tempo, loop two bars, ask the tutor.'],
+                ].map(([title, copy], index) => (
+                  <li key={title} className="flex gap-3">
+                    <span className="nf-label mt-0.5 text-[var(--nf-accent)]">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span>
+                      <span className="block text-sm font-semibold text-[var(--nf-ink)]">
+                        {title}
+                      </span>
+                      <span className="mt-0.5 block text-sm leading-relaxed text-[var(--nf-ink-muted)]">
+                        {copy}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
 
-              <dl className="flex items-center gap-8 lg:mt-4 lg:flex-col lg:items-stretch lg:gap-0">
-                <div className="lg:py-3">
-                  <dt className="nf-label">Keys played</dt>
-                  <dd className="nf-num mt-1 text-lg tabular-nums text-[var(--nf-ink)] lg:mt-1 lg:font-display lg:text-[2.25rem] lg:leading-none">
-                    {playedKeys}
+        {/* The signature: a real, playable piano, edge to edge */}
+        <div className="bg-[var(--nf-stage)] pt-3">
+          <div className="mb-2 flex items-center justify-between gap-4 px-6 text-[#b3aa9a] sm:px-10 lg:px-14">
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#d9cfbd]">
+              Try the piano
+            </span>
+            <span className="text-xs">Tap a key, or type A–K</span>
+          </div>
+          <PianoStage />
+        </div>
+      </section>
+
+      {/* ——— Builder: one form, plain controls, no card stack ——— */}
+      <div id="build" className="scroll-mt-6 px-6 pt-16 sm:px-10 sm:pt-20 lg:px-14">
+        <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--nf-line)] pb-6">
+          <div>
+            <p className="nf-eyebrow">Build your playlist</p>
+            <h2 className="nf-title mt-3 text-[var(--nf-ink)]">Three choices. Five pieces.</h2>
+          </div>
+          <p className="max-w-[36ch] text-sm leading-relaxed text-[var(--nf-ink-muted)]">
+            Nothing to install and no account. Change any answer later, or pick the pieces
+            yourself.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-8">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-20">
+            <div>
+              {/* Level */}
+              <fieldset>
+                <legend className="flex items-baseline gap-2.5 text-base font-semibold text-[var(--nf-ink)]">
+                  <span className="nf-label text-[var(--nf-accent)]">01</span>
+                  Where are you now?
+                </legend>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {SKILL_LEVELS.map((option) => {
+                    const selected = level === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => setLevel(option.value)}
+                        aria-pressed={selected}
+                        className={`inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors ${
+                          selected
+                            ? 'border-[var(--nf-accent)] bg-[var(--nf-accent-soft)] text-[var(--nf-ink)]'
+                            : 'border-[var(--nf-line-strong)] text-[var(--nf-ink-muted)] hover:border-[var(--nf-ink-faint)] hover:text-[var(--nf-ink)]'
+                        }`}
+                      >
+                        {selected && (
+                          <Check className="h-3.5 w-3.5 text-[var(--nf-accent)]" />
+                        )}
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <p className="mt-3 text-sm leading-relaxed text-[var(--nf-ink-muted)]">
+                  {levelMeta.summary}
+                </p>
+              </fieldset>
+
+              {/* Moods */}
+              <hr className="mt-8 border-0 border-t border-[var(--nf-line)]" />
+              <fieldset className="mt-7">
+                <legend className="flex flex-wrap items-baseline gap-2.5 text-base font-semibold text-[var(--nf-ink)]">
+                  <span className="nf-label text-[var(--nf-accent)]">02</span>
+                  What do you want to hear?
+                </legend>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {MOOD_OPTIONS.map(({ value, label, Icon }) => {
+                    const selected = likedMoods.includes(value);
+                    const count = catalog.filter((song) => song.mood === value).length;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => toggleMood(value)}
+                        aria-pressed={selected}
+                        className={`inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors ${
+                          selected
+                            ? 'border-[var(--nf-accent)] bg-[var(--nf-accent-soft)] text-[var(--nf-ink)]'
+                            : 'border-[var(--nf-line-strong)] text-[var(--nf-ink-muted)] hover:border-[var(--nf-ink-faint)] hover:text-[var(--nf-ink)]'
+                        }`}
+                      >
+                        <Icon
+                          className={`h-4 w-4 ${
+                            selected ? 'text-[var(--nf-accent)]' : 'text-[var(--nf-ink-faint)]'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        {label}
+                        <span className="nf-num font-mono text-[11px] text-[var(--nf-ink-muted)]">
+                          {count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <p className="mt-3 text-sm leading-relaxed text-[var(--nf-ink-muted)]">
+                  {likedMoods.length ? `${likedMoods.length} selected. ` : ''}
+                  Pick none and NoteFall balances the set for you.
+                </p>
+              </fieldset>
+            </div>
+
+            {/* Summary: a margin note beside the form, not another card */}
+            <aside className="border-t border-[var(--nf-line)] pt-6 lg:border-t-0 lg:pt-0">
+              <p className="nf-label">Your five pieces</p>
+
+              <div className="mt-3">
+                {pickedSongs.length === 0 ? (
+                  <p className="text-sm leading-relaxed text-[var(--nf-ink-muted)]">
+                    NoteFall chooses all five for your level and mood.
+                  </p>
+                ) : (
+                  <ul className="space-y-2.5">
+                    {pickedSongs.map((song) => (
+                      <li key={song.id} className="flex items-start gap-2">
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium text-[var(--nf-ink)]">
+                            {song.title}
+                          </span>
+                          <span className="block truncate text-xs text-[var(--nf-ink-muted)]">
+                            {song.composer}
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => toggleSong(song.id)}
+                          aria-label={`Remove ${song.title}`}
+                          className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[var(--nf-ink-muted)] transition-colors hover:bg-[var(--nf-surface-2)] hover:text-[var(--nf-ink)]"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {pickedSongs.length > 0 && pickedSongs.length < RUN_SLOTS && (
+                  <p className="mt-3 text-xs leading-relaxed text-[var(--nf-ink-muted)]">
+                    Plus {RUN_SLOTS - pickedSongs.length} more to make five.
+                  </p>
+                )}
+              </div>
+
+              <dl className="mt-5 space-y-1.5 border-t border-[var(--nf-line)] pt-4 text-xs">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-[var(--nf-ink-muted)]">Level</dt>
+                  <dd className="font-medium text-[var(--nf-ink)]">{levelMeta.label}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-[var(--nf-ink-muted)]">Mood</dt>
+                  <dd className="text-right font-medium text-[var(--nf-ink)]">
+                    {chosenMoodNames.length ? chosenMoodNames.join(', ') : 'Any'}
                   </dd>
                 </div>
-                <div className="lg:border-t lg:border-[var(--nf-line)] lg:py-3">
-                  <dt className="nf-label">Streak</dt>
-                  <dd className="nf-num mt-1 text-lg tabular-nums text-[var(--nf-ink)] lg:mt-1 lg:font-display lg:text-[2.25rem] lg:leading-none">
-                    {combo > 1 ? `×${combo}` : '—'}
+                <div className="flex justify-between gap-3">
+                  <dt className="text-[var(--nf-ink-muted)]">Length</dt>
+                  <dd className="nf-num font-medium text-[var(--nf-ink)]">
+                    {estimatedRunMinutes > 0 ? `≈ ${estimatedRunMinutes} min` : '—'}
                   </dd>
                 </div>
               </dl>
 
-              <p className="mt-2 text-xs leading-relaxed text-[var(--nf-ink-muted)]">
-                Play from your keyboard: A–K
-              </p>
-            </div>
-          </div>
-        </div>
+              <button
+                type="submit"
+                disabled={isGenerating || catalogLoading}
+                className="nf-btn mt-5 w-full"
+              >
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Building your playlist…
+                  </>
+                ) : (
+                  <>
+                    Generate my playlist
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
+              </button>
 
-        <div className="absolute inset-x-0 bottom-0 z-20">
-          {/* The keys keep the text measure, so neither end is cut by the stage. */}
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <PianoStage onNotePlayed={handleNotePlayed} />
-          </div>
-        </div>
-      </section>
-
-      {/* ——— The console ——— */}
-      <div id="start-run" className="mx-auto max-w-6xl scroll-mt-6 pt-16 sm:pt-20">
-        <div className="flex flex-wrap items-end justify-between gap-5 border-b border-[var(--nf-line)] pb-5">
-          <div>
-            <p className="nf-label">Build your run</p>
-            <h2 className="nf-title mt-2 text-[var(--nf-ink)]">Load the rack.</h2>
-          </div>
-          <p className="max-w-[32ch] text-sm leading-relaxed text-[var(--nf-ink-muted)]">
-            Five tracks. Turn the dial to set where you start, stamp a mood, slide in anything
-            you already love.
-          </p>
-        </div>
-
-        <div className="mt-6 grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)_19rem] lg:items-stretch">
-          {/* Level */}
-          <section className="order-1 lg:order-none lg:col-start-1 lg:row-start-1">
-            <div className="flex h-full flex-col rounded-xl border border-[var(--nf-line)] p-4">
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="nf-label">01 · Level</p>
-                <p className="nf-num font-mono text-[11px] text-[var(--nf-ink-muted)]">3 stops</p>
-              </div>
-
-              <div className="mx-auto mt-3 flex w-full max-w-[208px] flex-1 flex-col justify-center">
-                <button
-                  type="button"
-                  onClick={turnDial}
-                  className="block w-full rounded-full"
-                  aria-label={`Level: ${levelMeta.label}. Activate to turn the dial.`}
+              {generateError && (
+                <p
+                  role="alert"
+                  className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs leading-relaxed text-red-800"
                 >
-                  <svg viewBox="0 0 200 164" className="block w-full" aria-hidden="true">
-                    <path
-                      d="M 21.1 71.3 A 84 84 0 0 1 178.9 71.3"
-                      fill="none"
-                      stroke="var(--nf-line-strong)"
-                      strokeWidth="1.5"
-                    />
-                    {Array.from({ length: 11 }, (_, i) => {
-                      const deg = -70 + i * 14;
-                      const rad = (deg * Math.PI) / 180;
-                      const major = i % 5 === 0;
-                      return (
-                        <line
-                          key={deg}
-                          x1={100 + 72 * Math.sin(rad)}
-                          y1={100 - 72 * Math.cos(rad)}
-                          x2={100 + 84 * Math.sin(rad)}
-                          y2={100 - 84 * Math.cos(rad)}
-                          stroke={major ? 'var(--nf-ink-faint)' : 'var(--nf-line-strong)'}
-                          strokeWidth={major ? 1.8 : 1}
-                        />
-                      );
-                    })}
-                    <circle
-                      cx="100"
-                      cy="100"
-                      r="56"
-                      fill="var(--nf-surface-2)"
-                      stroke="var(--nf-line-strong)"
-                    />
-                    <g
-                      className="nf-dial-needle"
-                      style={{ transform: `rotate(${NEEDLE_ANGLE[levelIndex]}deg)` }}
-                    >
-                      <line
-                        x1="100"
-                        y1="48"
-                        x2="100"
-                        y2="76"
-                        stroke="var(--nf-accent)"
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                      />
-                    </g>
-                    <text
-                      x="100"
-                      y="102"
-                      textAnchor="middle"
-                      dominantBaseline="middle"
-                      fill="var(--nf-ink)"
-                      style={{
-                        fontFamily: 'var(--font-display)',
-                        fontSize: '38px',
-                        letterSpacing: '0.02em',
-                      }}
-                    >
-                      {levelMeta.numeral}
-                    </text>
-                  </svg>
-                </button>
+                  {generateError}
+                </p>
+              )}
+            </aside>
+          </div>
 
-                <div className="mt-1 grid grid-cols-3 gap-1">
-                  {SKILL_LEVELS.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => setLevel(option.value)}
-                      aria-pressed={level === option.value}
-                      title={option.label}
-                      className="nf-detent"
-                    >
-                      {option.short}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <p className="mt-3 text-center text-xs leading-relaxed text-[var(--nf-ink-muted)]">
-                {levelMeta.summary}
-              </p>
-            </div>
-          </section>
-
-          {/* Moods */}
-          <section className="order-2 lg:order-none lg:col-start-2 lg:row-start-1">
-            <div className="flex h-full flex-col rounded-xl border border-[var(--nf-line)] p-4">
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="nf-label">02 · Mood</p>
-                <p className="nf-num font-mono text-[11px] text-[var(--nf-ink-muted)]">
-                  {likedMoods.length ? `${likedMoods.length} on` : 'any'}
+          {/* Optional catalog, folded away until asked for */}
+          <div className="mt-12 border-t border-[var(--nf-line)] pt-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="nf-label text-[var(--nf-accent)]">03 · Optional</p>
+                <p className="mt-1.5 text-sm text-[var(--nf-ink-muted)]">
+                  Pick pieces you already want to learn.
                 </p>
               </div>
 
-              <div className="mt-3 grid flex-1 grid-cols-4 gap-2 sm:gap-3 lg:grid-cols-2">
-                {MOOD_OPTIONS.map(({ value, label, Icon }) => {
-                  const selected = likedMoods.includes(value);
-                  const count = catalog.filter((song) => song.mood === value).length;
-                  return (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => toggleMood(value)}
-                      aria-pressed={selected}
-                      className="nf-stamp"
+              <button
+                type="button"
+                onClick={() => setCatalogOpen((open) => !open)}
+                aria-expanded={catalogOpen}
+                aria-controls="catalog-panel"
+                className="nf-btn-quiet"
+              >
+                {catalogOpen
+                  ? 'Hide the catalog'
+                  : catalog.length > 0
+                    ? `Browse all ${catalog.length} pieces`
+                    : 'Browse the catalog'}
+                <motion.span
+                  aria-hidden="true"
+                  animate={{ rotate: catalogOpen ? 180 : 0 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.25, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <ChevronDown className="h-4 w-4" />
+                </motion.span>
+              </button>
+            </div>
+
+            <AnimatePresence initial={false}>
+              {catalogOpen && (
+                <motion.div
+                  id="catalog-panel"
+                  key="catalog-panel"
+                  {...reveal}
+                  transition={{ duration: reduceMotion ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
+                  className="overflow-hidden"
+                >
+                  {catalogError ? (
+                    <p
+                      role="alert"
+                      className="mt-5 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
                     >
-                      <Icon
-                        className={`h-4 w-4 ${
-                          selected ? 'text-[var(--nf-accent)]' : 'text-[var(--nf-ink-muted)]'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span className="mt-1 block text-xs font-semibold text-[var(--nf-ink)] lg:mt-0 lg:text-sm">
-                        {label}
-                      </span>
-                      <span className="nf-num nf-stamp-count font-mono text-[11px] text-[var(--nf-ink-muted)]">
-                        {count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                      {catalogError}
+                    </p>
+                  ) : catalogLoading ? (
+                    <div className="mt-5 flex items-center gap-2 py-8 text-sm text-[var(--nf-ink-muted)]">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      Loading the catalog…
+                    </div>
+                  ) : (
+                    <>
+                      <ul className="mt-4 divide-y divide-[var(--nf-line)] border-y border-[var(--nf-line)]">
+                        {catalog.map((song, index) => {
+                          const selected = likedSongIds.includes(song.id);
+                          return (
+                            <li
+                              key={song.id}
+                              className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5"
+                            >
+                              <span className="nf-num w-6 shrink-0 font-mono text-[11px] text-[var(--nf-ink-faint)]">
+                                {String(index + 1).padStart(2, '0')}
+                              </span>
+                              <div className="min-w-0 flex-1 basis-52">
+                                <p className="font-display text-lg leading-snug text-[var(--nf-ink)]">
+                                  {song.title}
+                                </p>
+                                <p className="mt-0.5 text-xs text-[var(--nf-ink-muted)]">
+                                  {song.composer} · <span className="capitalize">{song.mood}</span>{' '}
+                                  · <span className="nf-num font-mono">{formatTime(song.durationSec, false)}</span>{' '}
+                                  · <span className="capitalize">{song.difficulty}</span> ·{' '}
+                                  <span className="nf-num font-mono">{song.tempoBpm} bpm</span>
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => toggleSong(song.id)}
+                                aria-pressed={selected}
+                                className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
+                                  selected
+                                    ? 'border-[var(--nf-accent)] bg-[var(--nf-accent)] text-[var(--nf-accent-ink)]'
+                                    : 'border-[var(--nf-line-strong)] text-[var(--nf-ink)] hover:border-[var(--nf-ink)]'
+                                }`}
+                              >
+                                {selected ? (
+                                  <>
+                                    <Check className="h-3 w-3" />
+                                    Added
+                                  </>
+                                ) : (
+                                  'Add'
+                                )}
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
 
-              <p className="mt-3 text-xs leading-relaxed text-[var(--nf-ink-muted)]">
-                Each number counts the pieces behind that mood. Pick none and the run stays
-                balanced.
-              </p>
-            </div>
-          </section>
-
-          {/* Rack */}
-          <aside className="order-3 lg:order-none lg:col-start-3 lg:row-start-1">
-            <div className="flex h-full flex-col rounded-xl border border-[var(--nf-line)] bg-[var(--nf-surface)] p-4">
-              <div className="flex items-baseline justify-between gap-3">
-                <p className="nf-label">03 · The run</p>
-                <p className="nf-num font-mono text-[11px] text-[var(--nf-ink-muted)]">
-                  {pickedSongs.length}/{RUN_SLOTS}
-                </p>
-              </div>
-
-              <ol className="mt-4 flex flex-1 flex-col">
-                {slots.map((song, index) => (
-                  <li
-                    key={song ? song.id : `empty-${index}`}
-                    style={{ '--i': index } as React.CSSProperties}
-                    data-filled={Boolean(song)}
-                    className={`nf-rack-slot ${song ? 'nf-drop' : ''}`}
-                  >
-                    <span className="nf-rack-spine">{String(index + 1).padStart(2, '0')}</span>
-                    <span className="min-w-0 flex-1">
-                      <span
-                        className={`block truncate font-display text-[1rem] leading-tight ${
-                          song ? 'text-[var(--nf-ink)]' : 'text-[var(--nf-ink-faint)]'
-                        }`}
-                      >
-                        {song ? song.title : 'auto'}
-                      </span>
-                      <span className="mt-0.5 block truncate font-mono text-[11px] text-[var(--nf-ink-muted)]">
-                        {song
-                          ? song.composer
-                          : index === pickedSongs.length
-                            ? `${levelMeta.hands} · picked for you`
-                            : '—'}
-                      </span>
-                    </span>
-                    {song && (
-                      <button
-                        type="button"
-                        onClick={() => toggleSong(song.id)}
-                        aria-label={`Remove ${song.title}`}
-                        className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-[var(--nf-ink-muted)] transition-colors hover:bg-[var(--nf-surface-2)] hover:text-[var(--nf-ink)]"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ol>
-
-              <p className="nf-num mt-4 border-t border-[var(--nf-line)] pt-3 font-mono text-[11px] text-[var(--nf-ink-muted)]">
-                {estimatedRunMinutes > 0
-                  ? `≈ ${estimatedRunMinutes} min of music`
-                  : 'length once the catalog loads'}
-              </p>
-            </div>
-          </aside>
-        </div>
-
-        {/* Action bar — a rule, not a fourth box */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--nf-line)] pt-5">
-          <div className="min-w-0">
-            <p className="font-display text-[1.35rem] leading-none text-[var(--nf-ink)]">
-              {pickedSongs.length}/{RUN_SLOTS} loaded
-            </p>
-            <p className="mt-2 truncate font-mono text-[11px] text-[var(--nf-ink-muted)]">
-              {levelMeta.label} · {chosenMoodNames.length ? chosenMoodNames.join(', ') : 'any mood'}
-              {estimatedRunMinutes > 0 ? ` · ≈ ${estimatedRunMinutes} min` : ''}
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit}>
-            <SubmitButton isGenerating={isGenerating} catalogLoading={catalogLoading} />
-          </form>
-        </div>
-
-        {generateError && (
-          <p
-            role="alert"
-            className="mt-3 rounded-lg border border-red-900/70 bg-red-950/30 px-4 py-3 text-sm text-red-200"
-          >
-            {generateError}
-          </p>
-        )}
-
-        {/* ——— The crate ——— */}
-        <section className="mt-20 border-t border-[var(--nf-line)] pt-10">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="nf-label">03 · The crate</p>
-              <h2 className="nf-subhead mt-2 text-[var(--nf-ink)]">
-                {catalogLoading
-                  ? 'Pulling the catalog…'
-                  : `${catalog.length} pieces. Slide one into the rack.`}
-              </h2>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="nf-num hidden font-mono text-[11px] text-[var(--nf-ink-muted)] sm:block">
-                {likedSongIds.length ? `${likedSongIds.length} in the rack` : 'optional'}
-              </span>
-              <button
-                type="button"
-                onClick={() => scrollCrate(-1)}
-                aria-label="Scroll the crate back"
-                className="nf-btn-quiet px-2.5 py-2.5"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollCrate(1)}
-                aria-label="Scroll the crate forward"
-                className="nf-btn-quiet px-2.5 py-2.5"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-
-          {catalogError ? (
-            <p
-              role="alert"
-              className="mt-5 rounded-lg border border-red-900/70 bg-red-950/30 px-4 py-3 text-sm text-red-200"
-            >
-              {catalogError}
-            </p>
-          ) : catalogLoading ? (
-            <div className="mt-5 flex items-center gap-2 py-8 text-sm text-[var(--nf-ink-muted)]">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Loading the catalog…
-            </div>
-          ) : (
-            <div className="nf-crate mt-5" ref={crateRef}>
-              {catalog.map((song, index) => {
-                const selected = likedSongIds.includes(song.id);
-                return (
-                  <button
-                    key={song.id}
-                    type="button"
-                    onClick={() => toggleSong(song.id)}
-                    aria-pressed={selected}
-                    style={{ '--j': index % 2 === 0 ? -1 : 1 } as React.CSSProperties}
-                    className="nf-sleeve"
-                  >
-                    <span className="nf-sleeve-art">
-                      <span className="nf-sleeve-grooves" aria-hidden="true" />
-                      <span className="nf-sleeve-initial" aria-hidden="true">
-                        {song.title.trim().charAt(0)}
-                      </span>
-                      <span className="absolute left-2 top-2 font-mono text-[11px] text-[var(--nf-ink-faint)]">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span className="absolute right-2 top-2 font-mono text-[11px] text-[var(--nf-ink-muted)]">
-                        {song.difficulty}
-                      </span>
-                      {selected && (
-                        <span className="absolute bottom-2 right-2 grid h-5 w-5 place-items-center rounded-full bg-[var(--nf-accent)] text-[var(--nf-accent-ink)]">
-                          <Check className="h-3 w-3" />
-                        </span>
+                      {likedSongIds.length > 0 && (
+                        <div className="mt-3 flex items-center justify-between gap-3">
+                          <span className="text-xs text-[var(--nf-ink-muted)]">
+                            {likedSongIds.length} selected
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setLikedSongIds([])}
+                            className="text-xs text-[var(--nf-ink-muted)] underline decoration-[var(--nf-line-strong)] underline-offset-4 hover:text-[var(--nf-ink)]"
+                          >
+                            Clear all
+                          </button>
+                        </div>
                       )}
-                    </span>
-
-                    <span className="flex flex-1 flex-col p-3">
-                      <span className="font-display line-clamp-2 text-[1.05rem] leading-tight text-[var(--nf-ink)]">
-                        {song.title}
-                      </span>
-                      <span className="mt-1 block truncate text-[11px] text-[var(--nf-ink-muted)]">
-                        {song.composer}
-                      </span>
-                      <span className="mt-auto flex items-center justify-between gap-2 pt-3">
-                        <span className="nf-num font-mono text-[11px] text-[var(--nf-ink-muted)]">
-                          {formatTime(song.durationSec, false)}
-                        </span>
-                        <span className="font-mono text-[11px] text-[var(--nf-ink-faint)]">
-                          {song.tempoBpm} bpm
-                        </span>
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </section>
+                    </>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </form>
       </div>
 
-      <footer className="-mx-4 border-t border-[var(--nf-line)] sm:-mx-6">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 sm:flex-row sm:items-end sm:justify-between sm:px-6">
-          <p className="max-w-[52ch] text-sm leading-relaxed text-[var(--nf-ink-muted)]">
+      <footer className="mt-16 px-6 pb-10 sm:px-10 lg:px-14">
+        <div className="nf-staff" aria-hidden="true" />
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <p className="max-w-[56ch] text-sm leading-relaxed text-[var(--nf-ink-muted)]">
             A free visual piano studio for learners without a teacher, built around UN SDG 4
             (quality education) and SDG 10 (reduced inequalities).
           </p>
@@ -597,33 +531,3 @@ export const TasteHomeScreen: React.FC<TasteHomeScreenProps> = ({
     </div>
   );
 };
-
-function SubmitButton({
-  isGenerating,
-  catalogLoading,
-  full,
-}: {
-  isGenerating: boolean;
-  catalogLoading: boolean;
-  full?: boolean;
-}) {
-  return (
-    <button
-      type="submit"
-      disabled={isGenerating || catalogLoading}
-      className={`nf-btn ${full ? 'w-full' : ''}`}
-    >
-      {isGenerating ? (
-        <>
-          <Loader2 className="h-4 w-4 animate-spin" />
-          Building your run…
-        </>
-      ) : (
-        <>
-          Generate my run
-          <ArrowRight className="h-3.5 w-3.5" />
-        </>
-      )}
-    </button>
-  );
-}

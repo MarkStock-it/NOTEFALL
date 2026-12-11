@@ -80,7 +80,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
   return (
     <section
       aria-label="Playback and practice controls"
-      className="pointer-events-auto rounded-xl border border-white/10 bg-[#05070d]/90 px-3 py-2 shadow-[0_30px_70px_-40px_rgba(0,0,0,1)] backdrop-blur-md sm:px-4"
+      className="pointer-events-auto rounded-xl border border-[var(--nf-stage-line)] bg-[var(--nf-surface)] px-3 py-2 sm:px-4"
     >
       {/* Scrubber: the only full-width line in the deck */}
       <div className="flex items-center gap-2.5">
@@ -110,12 +110,12 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
           }}
           className="group relative flex h-6 flex-1 cursor-pointer touch-none select-none items-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nf-accent)]"
         >
-          <div className="relative h-1.5 w-full rounded-full bg-white/15">
+          <div className="relative h-1.5 w-full rounded-full bg-[var(--nf-stage-line)]">
             {/* A-B loop span */}
             {loopAPct !== null && loopBPct !== null && loopBPct > loopAPct && (
               <div
                 className={`absolute bottom-0 top-0 rounded-full transition-colors ${
-                  loopEnabled ? 'bg-amber-400/45' : 'bg-white/20'
+                  loopEnabled ? 'bg-[var(--nf-accent)]/45' : 'bg-[var(--nf-stage-line)]'
                 }`}
                 style={{ left: `${loopAPct}%`, width: `${loopBPct - loopAPct}%` }}
               />
@@ -133,7 +133,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
                 className="pointer-events-none absolute -top-2 -translate-x-1/2"
                 style={{ left: `${loopAPct}%` }}
               >
-                <span className="rounded bg-[#05070d] px-1 font-mono text-[10px] font-semibold leading-none text-amber-300">
+                <span className="rounded bg-[var(--nf-stage-2)] px-1 font-mono text-[10px] font-semibold leading-none text-[var(--nf-accent)]">
                   A
                 </span>
               </div>
@@ -143,7 +143,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
                 className="pointer-events-none absolute -top-2 -translate-x-1/2"
                 style={{ left: `${loopBPct}%` }}
               >
-                <span className="rounded bg-[#05070d] px-1 font-mono text-[10px] font-semibold leading-none text-amber-300">
+                <span className="rounded bg-[var(--nf-stage-2)] px-1 font-mono text-[10px] font-semibold leading-none text-[var(--nf-accent)]">
                   B
                 </span>
               </div>
@@ -163,7 +163,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
       </div>
 
       {/* Transport, tempo and loop, one row on desktop */}
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-2">
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--nf-stage-line)] pt-2">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -183,7 +183,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
             onClick={onRestart}
             title="Restart from beginning (R)"
             aria-label="Restart from beginning"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-[var(--nf-ink-muted)] transition-colors hover:border-white/30 hover:text-[var(--nf-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nf-accent)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--nf-stage-line)] text-[var(--nf-ink-muted)] transition-colors hover:border-[var(--nf-ink-faint)] hover:text-[var(--nf-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nf-accent)]"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
@@ -209,7 +209,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
           <span className="nf-num w-10 font-mono text-[11px] font-semibold tabular-nums text-[var(--nf-ink)]">
             {speed.toFixed(2)}x
           </span>
-          <div className="flex items-center gap-0.5 rounded-md border border-white/10 bg-white/5 p-0.5">
+          <div className="flex items-center gap-0.5 rounded-md border border-[var(--nf-stage-line)] bg-[var(--nf-bg)] p-0.5">
             {SPEED_PRESETS.map((preset) => {
               const active = Math.abs(speed - preset) < 0.01;
               return (
@@ -238,8 +238,8 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
             title="Set loop start (A)"
             className={`inline-flex h-7 items-center rounded-md border px-2 font-mono text-[10px] tabular-nums transition-colors ${
               loopA !== null
-                ? 'border-amber-500/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
-                : 'border-white/10 bg-white/5 text-[var(--nf-ink-muted)] hover:text-[var(--nf-ink)]'
+                ? 'border-[var(--nf-accent)]/50 bg-[var(--nf-accent-soft)] text-[var(--nf-accent)] hover:bg-[var(--nf-accent)]/20'
+                : 'border-[var(--nf-stage-line)] bg-[var(--nf-bg)] text-[var(--nf-ink-muted)] hover:text-[var(--nf-ink)]'
             }`}
           >
             {loopA !== null ? `A ${formatTime(loopA)}` : 'Set A'}
@@ -251,8 +251,8 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
             title="Set loop end (B)"
             className={`inline-flex h-7 items-center rounded-md border px-2 font-mono text-[10px] tabular-nums transition-colors ${
               loopB !== null
-                ? 'border-amber-500/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
-                : 'border-white/10 bg-white/5 text-[var(--nf-ink-muted)] hover:text-[var(--nf-ink)]'
+                ? 'border-[var(--nf-accent)]/50 bg-[var(--nf-accent-soft)] text-[var(--nf-accent)] hover:bg-[var(--nf-accent)]/20'
+                : 'border-[var(--nf-stage-line)] bg-[var(--nf-bg)] text-[var(--nf-ink-muted)] hover:text-[var(--nf-ink)]'
             }`}
           >
             {loopB !== null ? `B ${formatTime(loopB)}` : 'Set B'}
@@ -270,10 +270,10 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
             }
             className={`inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-[10px] font-semibold transition-colors ${
               loopEnabled && hasValidLoopRange
-                ? 'border-amber-400 bg-amber-500 text-slate-950'
+                ? 'border-[var(--nf-accent)] bg-[var(--nf-accent)] text-[var(--nf-accent-ink)]'
                 : hasValidLoopRange
-                  ? 'border-white/20 bg-white/5 text-[var(--nf-ink)] hover:bg-white/10'
-                  : 'cursor-not-allowed border-white/10 text-[var(--nf-ink-faint)]'
+                  ? 'border-[var(--nf-stage-line)] bg-[var(--nf-bg)] text-[var(--nf-ink)] hover:bg-[var(--nf-surface-2)]'
+                  : 'cursor-not-allowed border-[var(--nf-stage-line)] text-[var(--nf-ink-faint)]'
             }`}
           >
             <Repeat className="h-3 w-3" />
@@ -286,7 +286,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
               onClick={onClearLoop}
               aria-label="Clear A-B loop markers"
               title="Clear loop markers"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/10 bg-white/5 text-[var(--nf-ink-muted)] transition-colors hover:text-[var(--nf-ink)]"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--nf-stage-line)] bg-[var(--nf-bg)] text-[var(--nf-ink-muted)] transition-colors hover:text-[var(--nf-ink)]"
             >
               <X className="h-3 w-3" />
             </button>

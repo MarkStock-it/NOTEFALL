@@ -267,25 +267,43 @@ export default function App() {
 
   return (
     <div className="min-h-dvh lg:h-dvh bg-[var(--nf-bg)] text-[var(--nf-ink)] flex flex-col lg:overflow-hidden relative">
-      {/* Masthead: solid, opaque, scrolls away from the content it is not covering */}
+      {/* Masthead: the wordmark is home; the rest are plain words */}
       <header className="sticky top-0 z-40 shrink-0 border-b border-[var(--nf-line)] bg-[var(--nf-bg)]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-6">
-          {/* Zone 1: Brand Wordmark */}
+        <div className="flex h-16 w-full items-center justify-between gap-5 px-6 sm:px-10 lg:px-14">
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="font-display inline-flex min-h-[40px] items-center py-2 pr-2 text-[1.4rem] leading-none tracking-tight text-[var(--nf-ink)] whitespace-nowrap shrink-0 transition-opacity hover:opacity-70"
+            className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap text-[var(--nf-ink)] transition-opacity hover:opacity-75"
           >
-            NoteFall
+            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false">
+              <rect
+                x="0.7"
+                y="4.7"
+                width="20.6"
+                height="13.6"
+                rx="2"
+                fill="var(--nf-surface)"
+                stroke="var(--nf-ink)"
+                strokeWidth="1.4"
+              />
+              <rect x="4.6" y="4.7" width="3.1" height="8.4" fill="var(--nf-ink)" />
+              <rect x="10.1" y="4.7" width="3.1" height="8.4" fill="var(--nf-ink)" />
+              <rect x="15.6" y="4.7" width="3.1" height="8.4" fill="var(--nf-ink)" />
+            </svg>
+            <span className="font-display text-[1.55rem] leading-none tracking-tight">
+              NoteFall
+            </span>
           </button>
 
-          {/* Zone 2: The nav is five keys of a keyboard; each press plays the next note */}
-          <nav
-            aria-label="Primary navigation"
-            className="nf-nav nf-keybed overflow-x-auto"
-          >
-            {NAV_NOTES.map((item) => {
+          <nav aria-label="Primary navigation" className="flex items-center gap-4 sm:gap-6">
+            {NAV_NOTES.filter((item) => item.path !== '/').map((item) => {
               const active = route === item.path;
+              const responsive =
+                item.path === '/logs'
+                  ? 'nf-wide'
+                  : item.path === '/create'
+                    ? 'nf-compact'
+                    : '';
               return (
                 <button
                   key={item.path}
@@ -295,25 +313,15 @@ export default function App() {
                     playNavKey(item.path);
                     navigate(item.path);
                   }}
-                  className={`nf-keybed-key ${item.path === '/logs' ? 'nf-nav-logs' : ''} ${
-                    active ? 'is-active' : ''
-                  } ${pressedKey === item.path ? 'is-playing' : ''}`}
+                  className={`nf-header-link ${responsive} ${
+                    pressedKey === item.path ? 'opacity-60' : ''
+                  }`}
                 >
-                  <span className="nf-keybed-label">{item.label}</span>
+                  {item.label}
                 </button>
               );
             })}
-            {/* Black keys sit above the white ones between C–D, D–E and F–G */}
-            {[20, 40, 80].map((pct) => (
-              <span
-                key={pct}
-                aria-hidden="true"
-                className="nf-keybed-black"
-                style={{ left: `${pct}%` }}
-              />
-            ))}
           </nav>
-
         </div>
       </header>
 
@@ -322,7 +330,9 @@ export default function App() {
         className={
           route === '/player'
             ? 'flex min-h-0 w-full flex-1 flex-col'
-            : 'mx-auto flex min-h-0 w-full max-w-[1280px] flex-1 flex-col gap-3 px-4 py-4 sm:px-6'
+            : route === '/'
+              ? 'flex min-h-0 w-full flex-1 flex-col'
+              : 'flex min-h-0 w-full flex-1 flex-col px-6 pb-4 pt-2 sm:px-10 sm:pt-4 lg:px-14'
         }
       >
         {route === '/' && (
@@ -353,8 +363,8 @@ export default function App() {
           <div className="flex min-h-0 flex-1 flex-col">
             <PlayerView song={currentSong} initialSpeed={presetSpeed}>
               {/* Song bar floats over the stage, like a film's title card */}
-              <div className="pointer-events-none absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-[#04060c]/92 via-[#04060c]/55 to-transparent px-3 pb-10 pt-2.5 sm:px-4">
-                <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#05070d]/88 px-3 py-2 backdrop-blur-md">
+              <div className="pointer-events-none absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-[var(--nf-stage)] via-[var(--nf-stage)]/75 to-transparent px-3 pb-10 pt-2.5 sm:px-4">
+                <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--nf-stage-line)] bg-[var(--nf-stage-2)]/95 px-3 py-2">
               <div className="flex items-center gap-2.5 text-sm text-[var(--nf-ink-muted)] min-w-0">
                 <span className="font-semibold text-[var(--nf-ink)] truncate">{currentSong.title}</span>
                 {currentSong.composer && (
@@ -407,11 +417,11 @@ export default function App() {
 
                 <div className="flex items-center gap-4 text-xs text-[var(--nf-ink-muted)] whitespace-nowrap">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-blue-500 inline-block" aria-hidden="true" />
+                    <span className="w-2.5 h-2.5 rounded-sm bg-[var(--nf-left)] inline-block" aria-hidden="true" />
                     <span>Left (&lt; C4)</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block" aria-hidden="true" />
+                    <span className="w-2.5 h-2.5 rounded-sm bg-[var(--nf-right)] inline-block" aria-hidden="true" />
                     <span>Right (&ge; C4)</span>
                   </span>
                 </div>
@@ -420,7 +430,7 @@ export default function App() {
                   type="button"
                   onClick={() => setPlayerPanelOpen((v) => !v)}
                   aria-pressed={playerPanelOpen}
-                  className="inline-flex h-7 items-center gap-1.5 rounded-md border border-white/15 px-2 text-[11px] font-medium text-[var(--nf-ink-muted)] transition-colors hover:text-[var(--nf-ink)] xl:hidden"
+                  className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[var(--nf-stage-line)] px-2 text-[11px] font-medium text-[var(--nf-ink-muted)] transition-colors hover:text-[var(--nf-ink)] xl:hidden"
                 >
                   <Lightbulb className="h-3 w-3" />
                   <span>Tips &amp; tutor</span>
@@ -432,7 +442,7 @@ export default function App() {
               {songLoadError && (
                 <div
                   role="alert"
-                  className="pointer-events-auto absolute left-1/2 top-24 z-40 -translate-x-1/2 rounded-lg border border-red-800/80 bg-red-950/90 px-3.5 py-2 text-xs text-red-200 backdrop-blur-md"
+                  className="pointer-events-auto absolute left-1/2 top-24 z-40 -translate-x-1/2 rounded-lg border border-red-400/40 bg-red-950/95 px-3.5 py-2 text-xs text-red-100"
                 >
                   {songLoadError}
                 </div>
@@ -447,11 +457,11 @@ export default function App() {
                 {/* Focus Tip Panel */}
                 <section
                   aria-label="Practice Focus Tip"
-                  className="space-y-2 rounded-xl border border-white/10 bg-[#05070d]/85 p-3 backdrop-blur-md"
+                  className="space-y-2 rounded-xl border border-[var(--nf-stage-line)] bg-[var(--nf-stage-2)] p-3"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Lightbulb className="w-4 h-4 text-amber-400 shrink-0" />
+                      <Lightbulb className="w-4 h-4 text-[var(--nf-accent)] shrink-0" />
                       <h2 className="font-display text-sm font-semibold text-[var(--nf-ink)]">
                         Focus Tip
                       </h2>

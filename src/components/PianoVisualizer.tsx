@@ -275,9 +275,9 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
 
       // 1. Deep stage background (matches the home-screen piano stage)
       const stageGradient = ctx.createLinearGradient(0, 0, 0, fallHeight);
-      stageGradient.addColorStop(0, '#04060C');
-      stageGradient.addColorStop(0.55, '#070B16');
-      stageGradient.addColorStop(1, '#0A1324');
+      stageGradient.addColorStop(0, '#15120E');
+      stageGradient.addColorStop(0.55, '#191510');
+      stageGradient.addColorStop(1, '#221B14');
       ctx.fillStyle = stageGradient;
       ctx.fillRect(0, 0, width, fallHeight);
 
@@ -299,7 +299,7 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
         if (yB < fallHeight && yA > 0) {
           const topY = Math.max(0, yB);
           const bottomY = Math.min(fallHeight, yA);
-          ctx.fillStyle = 'rgba(59, 130, 246, 0.045)';
+          ctx.fillStyle = 'rgba(227, 124, 99, 0.055)';
           ctx.fillRect(0, topY, width, bottomY - topY);
         }
       }
@@ -439,10 +439,10 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
           ctx.fillStyle = grad;
         } else {
           const grad = ctx.createLinearGradient(0, hitLineY, 0, height);
-          grad.addColorStop(0, isHovered ? '#E2E8F0' : '#E5E7EB');
-          grad.addColorStop(0.08, isHovered ? '#F8FAFC' : '#FFFFFF');
-          grad.addColorStop(0.92, isHovered ? '#F1F5F9' : '#F8FAFC');
-          grad.addColorStop(1, '#CBD5E1');
+          grad.addColorStop(0, isHovered ? '#F3EBDD' : '#EDE4D4');
+          grad.addColorStop(0.08, isHovered ? '#FFFCF6' : '#FFFDF8');
+          grad.addColorStop(0.92, isHovered ? '#F8F1E4' : '#F4EDE0');
+          grad.addColorStop(1, '#DCCFB8');
           ctx.fillStyle = grad;
         }
 
@@ -450,11 +450,11 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
 
         // Shadow gap left by the sunk key, drawn after the body keeps the accent fill.
         if (pressDepth > 0) {
-          ctx.fillStyle = 'rgba(3, 6, 12, 0.78)';
+          ctx.fillStyle = 'rgba(15, 12, 9, 0.75)';
           ctx.fillRect(key.x, hitLineY, key.width, pressDepth);
         }
 
-        ctx.strokeStyle = '#64748B';
+        ctx.strokeStyle = '#B3A48D';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(key.x + key.width, hitLineY);
@@ -466,19 +466,25 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
           ctx.fillRect(key.x, hitLineY + pressDepth, key.width, 1.5);
         }
 
-        const labelFontSize = Math.max(8, Math.min(11, Math.floor(layout.whiteKeyWidth * 0.45)));
-        ctx.font = `${key.isC ? '700' : '600'} ${labelFontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'bottom';
-        ctx.fillStyle = micPressed
-          ? '#04141A'
-          : activeColor
-            ? '#FFFFFF'
-            : key.isC
-              ? '#0F172A'
-              : '#475569';
-        const labelText = key.isC ? `C${key.octave}` : key.pitchClass;
-        ctx.fillText(labelText, key.x + key.width / 2, height - 6);
+        // On a phone the 88 keys are only a few pixels wide: name the C keys
+        // only, so the labels never print on top of each other.
+        if (key.isC || layout.whiteKeyWidth >= 16) {
+          const labelFontSize = key.isC
+            ? Math.max(10, Math.min(11, Math.floor(layout.whiteKeyWidth * 0.6)))
+            : Math.max(8, Math.min(11, Math.floor(layout.whiteKeyWidth * 0.45)));
+          ctx.font = `${key.isC ? '700' : '600'} ${labelFontSize}px "Schibsted Grotesk", system-ui, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillStyle = micPressed
+            ? '#04141A'
+            : activeColor
+              ? '#FFFFFF'
+              : key.isC
+                ? '#0F172A'
+                : '#475569';
+          const labelText = key.isC ? `C${key.octave}` : key.pitchClass;
+          ctx.fillText(labelText, key.x + key.width / 2, height - 6);
+        }
       }
 
       for (const key of layout.blackKeys) {
@@ -507,9 +513,9 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
           ctx.fillStyle = grad;
         } else {
           const grad = ctx.createLinearGradient(0, hitLineY, 0, hitLineY + key.height);
-          grad.addColorStop(0, isHovered ? '#334155' : '#1E293B');
-          grad.addColorStop(0.82, isHovered ? '#1E293B' : '#0F172A');
-          grad.addColorStop(1, '#020617');
+          grad.addColorStop(0, isHovered ? '#4A3F32' : '#332C23');
+          grad.addColorStop(0.82, isHovered ? '#332C23' : '#201B15');
+          grad.addColorStop(1, '#0E0B08');
           ctx.fillStyle = grad;
         }
 
@@ -631,7 +637,7 @@ export const PianoVisualizer: React.FC<PianoVisualizerProps> = ({
   return (
     <div
       ref={containerRef}
-      className="absolute inset-0 overflow-hidden bg-[#04060c]"
+      className="absolute inset-0 overflow-hidden bg-[#15120E]"
     >
       <canvas
         ref={canvasRef}
