@@ -24,8 +24,9 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
+          # No cache: the repo ships bun.lock only, so setup-node cannot find a
+          # package-lock.json and the cache step fails.
           node-version: 20
-          cache: npm
 
       - name: Install dependencies
         # The repo ships bun.lock, not package-lock.json, so npm ci cannot run.
