@@ -30,7 +30,9 @@ jobs:
 
       - name: Install dependencies
         # The repo ships bun.lock, not package-lock.json, so npm ci cannot run.
-        run: npm install --no-audit --no-fund
+        # --legacy-peer-deps: the pinned esbuild 0.25 does not satisfy vite 8's
+        # optional peer range (^0.27 || ^0.28), and npm stops on that conflict.
+        run: npm install --no-audit --no-fund --legacy-peer-deps
 
       - name: Build static bundle
         env:
